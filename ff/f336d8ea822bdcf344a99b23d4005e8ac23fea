@@ -1,0 +1,36 @@
+internal/provider/demo.go
+  s_673e8e734bd1fd::t_5388d1de6b05a1 1-10,15-19,21,23,25-26,28-37,40-48,50-56,60-64,67-68,70-74,77-78,80-86
+  s_673e8e734bd1fd::t_386edc55af9c0b 11-14,20,22,24,27,38-39,49,57-59,65-66,69,75-76,79
+README.md
+  s_673e8e734bd1fd::t_ed872f5638bbe3 130,138-142
+  s_673e8e734bd1fd::t_cece744ade22ec 143
+cmd/dashburn/main.go
+  s_673e8e734bd1fd::t_7fbd096feb3355 75,131-149
+  s_673e8e734bd1fd::t_7ff9bea5981589 265
+  s_673e8e734bd1fd::t_ea6fdfc0b111fd 74,191-196
+  s_673e8e734bd1fd::t_4d38d66777b3a0 150-152
+  s_673e8e734bd1fd::t_b780ecb593df11 153-154
+internal/provider/demo_test.go
+  s_673e8e734bd1fd::t_c8d5eaa267efbd 1-23,25-62,68-69,74-89,91-110
+  s_673e8e734bd1fd::t_9d5d9cdf80a66d 63-67,70-73
+  s_673e8e734bd1fd::t_72b684b528b054 24
+  s_673e8e734bd1fd::t_b72f9ef49b97ef 90
+cmd/dashburn/main_test.go
+  s_673e8e734bd1fd::t_f80148bec79775 105-131
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "fff336d8ea822bdcf344a99b23d4005e8ac23fea",
+  "prompts": {},
+  "sessions": {
+    "s_673e8e734bd1fd": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dd8a845f7ffeFUAW0YECgCpenu",
+        "model": "deepseek/deepseek-v4.1-flash"
+      },
+      "human_author": "Miguel Angel Acevedo <acevedomiguel@gmail.com>"
+    }
+  }
+}
