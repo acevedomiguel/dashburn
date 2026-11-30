@@ -1,7 +1,7 @@
 // Command dashburn is a read-only terminal dashboard that shows Kimi Code
-// quota and OpenRouter credits side by side. It reads the credentials the
-// existing kimiburn and routeburn applications already store, keeps nothing on
-// disk, and never sends inference traffic.
+// quota and OpenRouter credits side by side. It reads the credentials already
+// configured on the machine, keeps nothing on disk, and never sends inference
+// traffic.
 package main
 
 import (
@@ -230,7 +230,7 @@ func resolveCredentials(paths config.Paths, settings config.Settings) (credentia
 // buildKimi constructs the Kimi source, or a hint explaining why it is absent.
 func buildKimi(settings config.Settings, creds credentials.Creds) (provider.KimiSource, string) {
 	if !creds.HasKimi() {
-		return nil, "No Kimi Code token found. Run `kimiburn setup` to store one, or export KIMIBURN_TOKEN."
+		return nil, "No Kimi Code token found. Export KIMI_TOKEN to supply one."
 	}
 	source, err := provider.NewKimi(settings.Kimi.BaseURL, creds.KimiToken)
 	if err != nil {
@@ -243,7 +243,7 @@ func buildKimi(settings config.Settings, creds credentials.Creds) (provider.Kimi
 // is absent.
 func buildOpenRouter(creds credentials.Creds) (provider.OpenRouterSource, string) {
 	if !creds.HasOpenRouter() {
-		return nil, "No OpenRouter management key found. Run `routeburn setup` to store one, or export ROUTEBURN_MANAGEMENT_KEY."
+		return nil, "No OpenRouter management key found. Export OPENROUTER_MANAGEMENT_KEY to supply one."
 	}
 	source, err := provider.NewOpenRouter(creds.ManagementKey, creds.APIKey)
 	if err != nil {
@@ -254,9 +254,9 @@ func buildOpenRouter(creds credentials.Creds) (provider.OpenRouterSource, string
 
 func credentialsInstructions() string {
 	return "dashburn: no credentials found for either provider.\n\n" +
-		"DashBurn reads the credentials kimiburn and routeburn already store; it never asks for its own.\n\n" +
-		"  Kimi Code:   run `kimiburn setup`   or export KIMIBURN_TOKEN\n" +
-		"  OpenRouter:  run `routeburn setup`  or export ROUTEBURN_MANAGEMENT_KEY\n"
+		"DashBurn reads the credentials already configured on the machine; it never asks for its own.\n\n" +
+		"  Kimi Code:   export KIMI_TOKEN\n" +
+		"  OpenRouter:  export OPENROUTER_MANAGEMENT_KEY\n"
 }
 
 func printUsage(w io.Writer) {
@@ -268,7 +268,7 @@ func printUsage(w io.Writer) {
 		"\nFlags:\n"+
 		"  --refresh <duration>      Refresh interval for both providers (minimum 10s, 0 disables)\n"+
 		"  --no-color                Disable colored output\n"+
-		"\nDashBurn is read-only and keeps no cache. It reads the credentials the\n"+
-		"existing kimiburn and routeburn applications store.\n"+
+		"\nDashBurn is read-only and keeps no cache. It reads the credentials\n"+
+		"already configured on the machine.\n"+
 		"\nEngine: "+engineModule+" "+engineVersion()+"\n")
 }

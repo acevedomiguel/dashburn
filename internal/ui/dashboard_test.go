@@ -164,10 +164,10 @@ func TestRenderNarrowStacksProviders(t *testing.T) {
 
 func TestRenderUnconfiguredProviderShowsHint(t *testing.T) {
 	opts := fullOptions(120, 40, plainStyles())
-	opts.Kimi = KimiView{Configured: false, Hint: "Run kimiburn setup to add a Kimi Code token."}
-	opts.OpenRouter = OpenRouterView{Configured: false, Hint: "Run routeburn setup to add an OpenRouter key."}
+	opts.Kimi = KimiView{Configured: false, Hint: "Export KIMI_TOKEN to supply one."}
+	opts.OpenRouter = OpenRouterView{Configured: false, Hint: "Export OPENROUTER_MANAGEMENT_KEY to supply one."}
 	out := Render(opts)
-	for _, want := range []string{"kimiburn setup", "routeburn setup", "not configured"} {
+	for _, want := range []string{"Export KIMI_TOKEN", "Export OPENROUTER_MANAGEMENT_KEY", "not configured"} {
 		if !strings.Contains(out, want) {
 			t.Errorf("missing %q in:\n%s", want, out)
 		}

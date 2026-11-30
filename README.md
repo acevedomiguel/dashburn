@@ -3,11 +3,10 @@
 **One read-only terminal dashboard for Kimi Code quota and OpenRouter credits,
 side by side.**
 
-DashBurn runs the shared [Burn Blocks](https://github.com/acevedomiguel/burnblocks)
-engines for both providers, reads the credentials
-[Kimiburn](https://github.com/acevedomiguel/kimiburn) and
-[RouteBurn](https://github.com/acevedomiguel/routeburn) already store, and
-renders both providers on a single dense screen. It keeps no cache, sends no
+DashBurn is the terminal UI for the shared
+[Burn Blocks](https://github.com/acevedomiguel/burnblocks) engines. It shows your
+Kimi Code quota and OpenRouter credits in one view: what remains, when it resets,
+and how long it will last at your current burn rate. It keeps no cache, sends no
 inference traffic, and never rotates or revokes a credential.
 
 > DashBurn only reads data. It talks to the Kimi Code and OpenRouter read-only
@@ -26,11 +25,11 @@ inference traffic, and never rotates or revokes a credential.
 - Refreshes each provider on **its own** schedule (30 seconds by default),
   measured from request completion. One provider being slow, unauthenticated, or
   down never delays or blanks the other.
-- Reads the credentials `kimiburn` and `routeburn` already manage — environment
-  variables, the OS keyring, then the permission-restricted fallback files —
-  without copying or storing its own.
+- Reads credentials you already have — environment variables, the OS keyring,
+  then the permission-restricted fallback files — without copying or storing its
+  own.
 - Honours each provider's existing configuration (`base_url`, `refresh_interval`,
-  `keyring`, `theme`, `color`) and the XDG paths the two applications use.
+  `keyring`, `theme`, `color`) and the usual XDG paths.
 - Keeps Kimi Code's local runway history in memory for the current process, so
   the runway and usage sparkline improve across reads without any cache file.
 - Shows one freshness stamp, `updated: HH:MM`, pinned to the right of the title
@@ -60,12 +59,12 @@ previous 30 complete UTC days.
 ## Requirements
 
 - Go 1.26 or newer to build from source.
-- A **Kimi Code** token and/or an **OpenRouter management key**, already stored
-  by the sibling applications. DashBurn needs no credential of its own:
+- A **Kimi Code** token and/or an **OpenRouter management key**, already
+  configured on the machine. DashBurn needs no credential of its own:
 
   ```sh
-  kimiburn setup     # stores the Kimi Code token
-  routeburn setup    # stores the OpenRouter management key
+  export KIMI_TOKEN=...                  # Kimi Code
+  export OPENROUTER_MANAGEMENT_KEY=...   # OpenRouter
   ```
 
   DashBurn runs with either provider configured; the other shows a short
@@ -156,26 +155,23 @@ the dates follow the clock.
 
 ## Configuration
 
-DashBurn reads the sibling configuration files and never writes them:
+DashBurn reads the configuration already on the machine and never writes it. On
+macOS it looks under `~/Library/Application Support`; on Linux under
+`${XDG_CONFIG_HOME:-~/.config}`.
 
-| Platform | Kimi Code | OpenRouter |
-| --- | --- | --- |
-| macOS | `~/Library/Application Support/kimiburn/config.yaml` | `~/Library/Application Support/routeburn/config.yaml` |
-| Linux | `${XDG_CONFIG_HOME:-~/.config}/kimiburn/config.yaml` | `${XDG_CONFIG_HOME:-~/.config}/routeburn/config.yaml` |
-
-The environment overrides the siblings honour also apply here:
-`KIMIBURN_BASE_URL`, `KIMIBURN_REFRESH_INTERVAL`, `KIMIBURN_KEYRING`,
-`KIMIBURN_THEME`, `KIMIBURN_COLOR`, `ROUTEBURN_REFRESH_INTERVAL`,
-`ROUTEBURN_KEYRING`, `ROUTEBURN_THEME`, and `ROUTEBURN_COLOR`. Command-line
+Each provider also reads its own environment overrides: `KIMI_BASE_URL`,
+`KIMI_REFRESH_INTERVAL`, `KIMI_KEYRING`, `KIMI_THEME`, `KIMI_COLOR`,
+`OPENROUTER_REFRESH_INTERVAL`, `OPENROUTER_KEYRING`, `OPENROUTER_THEME`, and
+`OPENROUTER_COLOR`. The names used by earlier releases still work. Command-line
 flags win over everything. `--refresh 0` disables automatic refresh entirely.
 
-Credential resolution matches the sibling applications:
+Credential resolution checks these in order:
 
 | Provider | Environment | Keyring | Fallback file |
 | --- | --- | --- | --- |
-| Kimi Code | `KIMIBURN_TOKEN` | `kimiburn` / `token` | `kimiburn/token` |
-| OpenRouter management | `ROUTEBURN_MANAGEMENT_KEY` | `routeburn` / `management` | `routeburn/management-token` |
-| OpenRouter API key (optional) | `ROUTEBURN_API_KEY`, `OPENROUTER_API_KEY` | `routeburn` / `api-key` | `routeburn/api-key` |
+| Kimi Code | `KIMI_TOKEN` | Kimi Code entry | token file |
+| OpenRouter management | `OPENROUTER_MANAGEMENT_KEY` | OpenRouter entry | management-token file |
+| OpenRouter API key (optional) | `OPENROUTER_API_KEY` | OpenRouter entry | api-key file |
 
 A fallback file that is group- or world-readable is refused rather than read.
 
@@ -224,8 +220,7 @@ npm ci && npm run check:release-notes   # changelog rendering guard
 
 DashBurn depends on `github.com/acevedomiguel/burnblocks`, the shared read-only
 Go library that owns both provider engines. It reads `kimi.Snapshot` and
-`openrouter.Snapshot` values and renders them itself; the interactive models of
-Kimiburn and RouteBurn stay internal to those applications. Keep the dependency
+`openrouter.Snapshot` values and renders them itself. Keep the dependency
 on its `v1.x.y` line (a `v2` tag would require a coordinated module-path
 migration).
 

@@ -57,7 +57,7 @@ func syntheticHistory(now time.Time) map[kimi.QuotaKey][]kimi.Sample {
 	}
 }
 
-// syntheticOpenRouter is a sanitized RouteBurn fixture.
+// syntheticOpenRouter is a sanitized OpenRouter fixture.
 func syntheticOpenRouter(now time.Time) *openrouter.Snapshot {
 	spend := []float64{0, 0.12, 0.31, 0.44, 0.2, 0.05, 0, 0.61, 0.88, 0.42, 0.31, 0.27, 0.9, 1.2, 0.77, 0.31, 0.0, 0.18, 0.24, 0.55, 0.4, 0.35, 0.2, 0.6, 0.45, 0.3, 0.15, 0.25, 0.5, 0.33}
 	today := time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)

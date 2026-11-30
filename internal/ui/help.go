@@ -45,7 +45,7 @@ func HelpContent(st Styles, width int, version string, warnings []string) []stri
 		st.Title.Render("About DashBurn"),
 		"DashBurn is an independent, read-only dashboard available under the MIT license.",
 		"Version: "+version,
-		"It reads the credentials kimiburn and routeburn already store.",
+		"It reads the credentials already configured on the machine.",
 	)
 
 	var out []string

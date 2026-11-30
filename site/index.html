@@ -40,9 +40,10 @@
 
   <section class="hero" id="top" aria-labelledby="hero-title">
     <h1 id="hero-title">Kimi Code quota and OpenRouter credits, <span class="accent-warm">side by side</span>.</h1>
-    <p class="lede">DashBurn is a read-only terminal dashboard. It runs the shared Burn Blocks engines
-    for both providers, reads the credentials Kimiburn and RouteBurn already store, and renders
-    everything on one dense screen.</p>
+    <p class="lede">DashBurn is the terminal UI for
+    <a href="https://github.com/acevedomiguel/burnblocks">Burn Blocks</a>. It shows your Kimi Code quota
+    and OpenRouter credits in one view: what remains, when it resets, and how long it will last at
+    your current burn rate.</p>
     <p class="hero-actions">
       <a class="button button-primary" href="#install">Install DashBurn</a>
       <a class="button button-secondary" href="https://github.com/acevedomiguel/dashburn">View on GitHub</a>
@@ -87,9 +88,9 @@
         blanks the other.</p>
       </li>
       <li>
-        <h3>No credentials of its own</h3>
-        <p>DashBurn reads what <code>kimiburn</code> and <code>routeburn</code> already manage —
-        environment, OS keyring, then a permission-restricted fallback file — without copying or
+        <h3>Nothing new to set up</h3>
+        <p>DashBurn looks for a Kimi Code token and an OpenRouter management key you already have,
+        in the environment, the OS keyring, or a permission-restricted file, without copying or
         storing anything.</p>
       </li>
       <li>
@@ -104,9 +105,10 @@
         estimate and the usage sparkline improve across reads without any cache file.</p>
       </li>
       <li>
-        <h3>One honest freshness stamp</h3>
-        <p>An <code>updated: HH:MM</code> marker pinned to the title row: minute resolution, the most
-        recent successful read across both providers, and no per-provider countdown.</p>
+        <h3>See how old the numbers are</h3>
+        <p>An <code>updated: HH:MM</code> marker pinned to the title row shows the most recent
+        successful read across both providers, so you always know whether you are looking at fresh
+        data.</p>
       </li>
     </ul>
   </section>
@@ -152,9 +154,9 @@ dashburn --version</code></pre>
     <p>DashBurn has no credential of its own. It reads what the sibling applications already store,
     so set up whichever providers you use:</p>
     <div class="command">
-      <pre tabindex="0"><code>kimiburn setup     # stores the Kimi Code token
-routeburn setup    # stores the OpenRouter management key
-dashburn           # open the unified dashboard</code></pre>
+      <pre tabindex="0"><code>export KIMI_TOKEN=...                  # Kimi Code
+export OPENROUTER_MANAGEMENT_KEY=...   # OpenRouter
+dashburn                               # open the unified dashboard</code></pre>
     </div>
     <p>DashBurn runs with either provider configured. The other shows a short “not configured” hint
     and everything else keeps working. Common flags:</p>
@@ -187,30 +189,15 @@ dashburn --help</code></pre>
 
   <section id="configuration" aria-labelledby="configuration-title">
     <h2 id="configuration-title">Configuration</h2>
-    <p>DashBurn reads the sibling configuration files and never writes them:</p>
-    <table>
-      <thead>
-        <tr><th scope="col">Platform</th><th scope="col">Kimi Code</th><th scope="col">OpenRouter</th></tr>
-      </thead>
-      <tbody>
-        <tr>
-          <td>macOS</td>
-          <td><code>~/Library/Application Support/kimiburn/config.yaml</code></td>
-          <td><code>~/Library/Application Support/routeburn/config.yaml</code></td>
-        </tr>
-        <tr>
-          <td>Linux</td>
-          <td><code>${XDG_CONFIG_HOME:-~/.config}/kimiburn/config.yaml</code></td>
-          <td><code>${XDG_CONFIG_HOME:-~/.config}/routeburn/config.yaml</code></td>
-        </tr>
-      </tbody>
-    </table>
-    <p>The environment overrides the siblings honour also apply here:
-    <code>KIMIBURN_BASE_URL</code>, <code>KIMIBURN_REFRESH_INTERVAL</code>,
-    <code>KIMIBURN_KEYRING</code>, <code>KIMIBURN_THEME</code>, <code>KIMIBURN_COLOR</code>,
-    <code>ROUTEBURN_REFRESH_INTERVAL</code>, <code>ROUTEBURN_KEYRING</code>,
-    <code>ROUTEBURN_THEME</code>, and <code>ROUTEBURN_COLOR</code>. Command-line flags win over
-    everything.</p>
+    <p>DashBurn reads the configuration already on the machine and never writes it. On macOS it
+    looks under <code>~/Library/Application Support</code>; on Linux under
+    <code>${XDG_CONFIG_HOME:-~/.config}</code>.</p>
+    <p>Each provider also reads its own environment overrides:
+    <code>KIMI_BASE_URL</code>, <code>KIMI_REFRESH_INTERVAL</code>, <code>KIMI_KEYRING</code>,
+    <code>KIMI_THEME</code>, <code>KIMI_COLOR</code>, <code>OPENROUTER_REFRESH_INTERVAL</code>,
+    <code>OPENROUTER_KEYRING</code>, <code>OPENROUTER_THEME</code>, and
+    <code>OPENROUTER_COLOR</code>. The names used by earlier releases still work.
+    Command-line flags win over everything.</p>
   </section>
 
   <section id="security" aria-labelledby="security-title">
@@ -240,7 +227,7 @@ dashburn --help</code></pre>
     hint and the rest of the dashboard keeps working.</p>
 
     <h3>Where does the data come from?</h3>
-    <p>From the credentials Kimiburn and RouteBurn already store. DashBurn does not ask for a token
+    <p>From the credentials already configured on the machine. DashBurn does not ask for a token
     and does not keep one of its own.</p>
 
     <h3>Does it slow the other provider down?</h3>
@@ -248,15 +235,6 @@ dashburn --help</code></pre>
     or failing provider never delays or blanks the other.</p>
   </section>
 
-  <section id="siblings" aria-labelledby="siblings-title">
-    <h2 id="siblings-title">Also in this family</h2>
-    <p><a href="https://acevedomiguel.github.io/kimiburn/">Kimiburn</a> is the Kimi Code side on its
-    own, with the rolling 5-hour window, the monthly membership, and a runway estimate.
-    <a href="https://acevedomiguel.github.io/routeburn/">RouteBurn</a> is the OpenRouter side:
-    remaining credits, the last 30 days of spend, and how long the balance lasts at the current
-    burn rate. Both share their engines through
-    <a href="https://github.com/acevedomiguel/burnblocks">Burn Blocks</a>.</p>
-  </section>
 
   <section id="contribute" aria-labelledby="contribute-title">
     <h2 id="contribute-title">Open source and contributing</h2>

@@ -126,7 +126,7 @@ func TestResolveOpenRouterSlots(t *testing.T) {
 		OpenRouterKeyringEnabled: false,
 		Env: map[string]string{
 			EnvManagementKey: "mgmt",
-			EnvOpenRouterKey: "compat-key",
+			EnvAPIKey:        "compat-key",
 		},
 	})
 	creds, err := store.Resolve(context.Background())
@@ -137,7 +137,7 @@ func TestResolveOpenRouterSlots(t *testing.T) {
 		t.Errorf("ManagementKey = %q", creds.ManagementKey)
 	}
 	if creds.APIKey != "compat-key" {
-		t.Errorf("APIKey = %q, want the OPENROUTER_API_KEY fallback", creds.APIKey)
+		t.Errorf("APIKey = %q, want the API key slot filled", creds.APIKey)
 	}
 	if !creds.HasOpenRouter() {
 		t.Error("HasOpenRouter should be true")
@@ -180,4 +180,44 @@ func contains(s, sub string) bool {
 		}
 	}
 	return false
+}
+
+// The generic variables are the documented ones, and the legacy names keep
+// working so an existing setup does not break on upgrade.
+func TestResolvePrefersTheGenericVariables(t *testing.T) {
+	store := NewStore(Options{Env: map[string]string{
+		EnvKimiToken:           "generic-kimi",
+		EnvKimiTokenLegacy:     "legacy-kimi",
+		EnvManagementKey:       "generic-management",
+		EnvManagementKeyLegacy: "legacy-management",
+	}})
+
+	creds, err := store.Resolve(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if creds.KimiToken != "generic-kimi" {
+		t.Errorf("KimiToken = %q, want the generic variable to win", creds.KimiToken)
+	}
+	if creds.ManagementKey != "generic-management" {
+		t.Errorf("ManagementKey = %q, want the generic variable to win", creds.ManagementKey)
+	}
+}
+
+func TestResolveFallsBackToTheLegacyVariables(t *testing.T) {
+	store := NewStore(Options{Env: map[string]string{
+		EnvKimiTokenLegacy:     "legacy-kimi",
+		EnvManagementKeyLegacy: "legacy-management",
+	}})
+
+	creds, err := store.Resolve(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if creds.KimiToken != "legacy-kimi" {
+		t.Errorf("KimiToken = %q, want the legacy variable to keep working", creds.KimiToken)
+	}
+	if creds.ManagementKey != "legacy-management" {
+		t.Errorf("ManagementKey = %q, want the legacy variable to keep working", creds.ManagementKey)
+	}
 }

@@ -33,6 +33,8 @@ func DefaultPaths() (Paths, error) {
 		return Paths{}, fmt.Errorf("config: resolve user config dir: %w", err)
 	}
 
+	// The directory names are where an existing configuration already lives, so
+	// they are kept for compatibility rather than renamed.
 	kimiDir := filepath.Join(kimiBase, "kimiburn")
 	orDir := filepath.Join(orBase, "routeburn")
 	return Paths{
@@ -48,7 +50,7 @@ func DefaultPaths() (Paths, error) {
 
 const xdgConfigHome = "XDG_CONFIG_HOME"
 
-// kimiConfigBase mirrors kimiburn's own resolution: an absolute XDG override
+// kimiConfigBase follows the usual XDG resolution: an absolute XDG override
 // wins, and otherwise the platform default is used. On macOS the platform
 // default ignores XDG, which is why the override is suppressed while the
 // fallback runs: a relative value must not make the resolved path depend on the
@@ -74,7 +76,7 @@ func kimiConfigBase() (string, error) {
 	return os.UserConfigDir()
 }
 
-// openRouterConfigBase mirrors routeburn's resolution: any non-empty XDG
+// openRouterConfigBase follows the usual XDG resolution: any non-empty XDG
 // override wins, otherwise the platform default is used.
 func openRouterConfigBase() (string, error) {
 	if v := strings.TrimSpace(os.Getenv(xdgConfigHome)); v != "" {

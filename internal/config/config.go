@@ -1,6 +1,6 @@
 // Package config reads the non-secret settings DashBurn derives from the
-// existing kimiburn and routeburn configuration files. It never writes them and
-// never stores a credential.
+// configuration files already on the machine. It never writes them and never
+// stores a credential.
 package config
 
 import (
@@ -26,7 +26,7 @@ const DefaultRefreshInterval = 30 * time.Second
 // zero disables automatic refresh and leaves manual refresh available.
 const MinRefreshInterval = 10 * time.Second
 
-// KimiSettings is the non-secret subset of kimiburn's configuration.
+// KimiSettings is the non-secret Kimi Code settings.
 type KimiSettings struct {
 	BaseURL         string
 	RefreshInterval time.Duration
@@ -35,7 +35,7 @@ type KimiSettings struct {
 	Color           string
 }
 
-// OpenRouterSettings is the non-secret subset of routeburn's configuration.
+// OpenRouterSettings is the non-secret OpenRouter settings.
 type OpenRouterSettings struct {
 	RefreshInterval time.Duration
 	Keyring         bool
@@ -56,7 +56,7 @@ type Overrides struct {
 	NoColor         bool
 }
 
-// DefaultKimi returns kimiburn's built-in non-secret defaults.
+// DefaultKimi returns the built-in non-secret Kimi Code defaults.
 func DefaultKimi() KimiSettings {
 	return KimiSettings{
 		BaseURL:         kimi.DefaultBaseURL,
@@ -67,7 +67,7 @@ func DefaultKimi() KimiSettings {
 	}
 }
 
-// DefaultOpenRouter returns routeburn's built-in non-secret defaults.
+// DefaultOpenRouter returns the built-in non-secret OpenRouter defaults.
 func DefaultOpenRouter() OpenRouterSettings {
 	return OpenRouterSettings{
 		RefreshInterval: DefaultRefreshInterval,
@@ -77,9 +77,9 @@ func DefaultOpenRouter() OpenRouterSettings {
 	}
 }
 
-// kimiFile is the lenient view of kimiburn's configuration file. Unknown keys
-// are ignored: the file belongs to the sibling application, which rejects its
-// own unknown keys already.
+// kimiFile is the lenient view of the Kimi Code configuration file. Unknown
+// keys are ignored: the file may have been written by another tool, which
+// rejects its own unknown keys already.
 type kimiFile struct {
 	Version         int           `yaml:"version"`
 	RefreshInterval time.Duration `yaml:"refresh_interval"`
@@ -89,7 +89,7 @@ type kimiFile struct {
 	Keyring         *bool         `yaml:"keyring"`
 }
 
-// routeBurnFile is the lenient view of routeburn's configuration file.
+// routeBurnFile is the lenient view of the OpenRouter configuration file.
 type routeBurnFile struct {
 	Version         int           `yaml:"version"`
 	RefreshInterval time.Duration `yaml:"refresh_interval"`
@@ -110,12 +110,23 @@ func Load(paths Paths, env map[string]string) (Settings, []string) {
 		return strings.TrimSpace(os.Getenv(key))
 	}
 
+	// lookupAny returns the first non-empty value among names, so a generic
+	// variable wins over its legacy alias.
+	lookupAny := func(fn func(string) string, names ...string) string {
+		for _, name := range names {
+			if v := fn(name); v != "" {
+				return v
+			}
+		}
+		return ""
+	}
+
 	s := Settings{Kimi: DefaultKimi(), OpenRouter: DefaultOpenRouter()}
 	var warnings []string
 
 	var kimi kimiFile
 	if err := readYAML(paths.KimiConfigFile, &kimi); err != nil {
-		warnings = append(warnings, "kimiburn config: "+err.Error())
+		warnings = append(warnings, "Kimi Code config: "+err.Error())
 	} else {
 		if strings.TrimSpace(kimi.BaseURL) != "" {
 			s.Kimi.BaseURL = strings.TrimSpace(kimi.BaseURL)
@@ -136,7 +147,7 @@ func Load(paths Paths, env map[string]string) (Settings, []string) {
 
 	var or routeBurnFile
 	if err := readYAML(paths.OpenRouterConfigFile, &or); err != nil {
-		warnings = append(warnings, "routeburn config: "+err.Error())
+		warnings = append(warnings, "OpenRouter config: "+err.Error())
 	} else {
 		if or.RefreshInterval != 0 {
 			s.OpenRouter.RefreshInterval = or.RefreshInterval
@@ -152,45 +163,45 @@ func Load(paths Paths, env map[string]string) (Settings, []string) {
 		}
 	}
 
-	// Environment overrides, in the same variables the siblings read.
-	if v := lookup("KIMIBURN_BASE_URL"); v != "" {
+	// Environment overrides. The generic name wins over its legacy alias.
+	if v := lookupAny(lookup, "KIMI_BASE_URL", "KIMIBURN_BASE_URL"); v != "" {
 		s.Kimi.BaseURL = v
 	}
-	if d, err := parseInterval(lookup("KIMIBURN_REFRESH_INTERVAL")); err != nil {
-		warnings = append(warnings, "KIMIBURN_REFRESH_INTERVAL: "+err.Error())
+	if d, err := parseInterval(lookupAny(lookup, "KIMI_REFRESH_INTERVAL", "KIMIBURN_REFRESH_INTERVAL")); err != nil {
+		warnings = append(warnings, "KIMI_REFRESH_INTERVAL: "+err.Error())
 	} else if d != nil {
 		s.Kimi.RefreshInterval = *d
 	}
-	if v := lookup("KIMIBURN_KEYRING"); v != "" {
+	if v := lookupAny(lookup, "KIMI_KEYRING", "KIMIBURN_KEYRING"); v != "" {
 		if b, err := strconv.ParseBool(v); err == nil {
 			s.Kimi.Keyring = b
 		} else {
-			warnings = append(warnings, "KIMIBURN_KEYRING: "+err.Error())
+			warnings = append(warnings, "KIMI_KEYRING: "+err.Error())
 		}
 	}
-	if v := lookup("KIMIBURN_THEME"); v != "" {
+	if v := lookupAny(lookup, "KIMI_THEME", "KIMIBURN_THEME"); v != "" {
 		s.Kimi.Theme = v
 	}
-	if v := lookup("KIMIBURN_COLOR"); v != "" {
+	if v := lookupAny(lookup, "KIMI_COLOR", "KIMIBURN_COLOR"); v != "" {
 		s.Kimi.Color = v
 	}
 
-	if d, err := parseInterval(lookup("ROUTEBURN_REFRESH_INTERVAL")); err != nil {
-		warnings = append(warnings, "ROUTEBURN_REFRESH_INTERVAL: "+err.Error())
+	if d, err := parseInterval(lookupAny(lookup, "OPENROUTER_REFRESH_INTERVAL", "ROUTEBURN_REFRESH_INTERVAL")); err != nil {
+		warnings = append(warnings, "OPENROUTER_REFRESH_INTERVAL: "+err.Error())
 	} else if d != nil {
 		s.OpenRouter.RefreshInterval = *d
 	}
-	if v := lookup("ROUTEBURN_KEYRING"); v != "" {
+	if v := lookupAny(lookup, "OPENROUTER_KEYRING", "ROUTEBURN_KEYRING"); v != "" {
 		if b, err := strconv.ParseBool(v); err == nil {
 			s.OpenRouter.Keyring = b
 		} else {
-			warnings = append(warnings, "ROUTEBURN_KEYRING: "+err.Error())
+			warnings = append(warnings, "OPENROUTER_KEYRING: "+err.Error())
 		}
 	}
-	if v := lookup("ROUTEBURN_THEME"); v != "" {
+	if v := lookupAny(lookup, "OPENROUTER_THEME", "ROUTEBURN_THEME"); v != "" {
 		s.OpenRouter.Theme = v
 	}
-	if v := lookup("ROUTEBURN_COLOR"); v != "" {
+	if v := lookupAny(lookup, "OPENROUTER_COLOR", "ROUTEBURN_COLOR"); v != "" {
 		s.OpenRouter.Color = v
 	}
 
@@ -213,8 +224,8 @@ func (s *Settings) clampIntervals() []string {
 		}
 		return d
 	}
-	s.Kimi.RefreshInterval = clamp("kimiburn refresh_interval", s.Kimi.RefreshInterval)
-	s.OpenRouter.RefreshInterval = clamp("routeburn refresh_interval", s.OpenRouter.RefreshInterval)
+	s.Kimi.RefreshInterval = clamp("Kimi Code refresh_interval", s.Kimi.RefreshInterval)
+	s.OpenRouter.RefreshInterval = clamp("OpenRouter refresh_interval", s.OpenRouter.RefreshInterval)
 	return warnings
 }
 
