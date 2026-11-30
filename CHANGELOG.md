@@ -1,3 +1,9 @@
+## [1.3.0](https://github.com/acevedomiguel/dashburn/compare/v1.2.0...v1.3.0) (2026-11-30)
+
+### Features
+
+* read generic credential and config variable names ([6fb7344](https://github.com/acevedomiguel/dashburn/commit/6fb7344fd948f3be0ee1f5df221d7c0c366ab7b6))
+
 ## [1.2.0](https://github.com/acevedomiguel/dashburn/compare/v1.1.0...v1.2.0) (2026-11-30)
 
 ### Features
