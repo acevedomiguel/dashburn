@@ -127,12 +127,19 @@ make build
 
 ```sh
 dashburn                    # live unified dashboard
+dashburn demo               # synthetic dashboard, no credentials needed
 dashburn --refresh 45s      # override both providers' refresh interval
 dashburn --refresh 0        # manual refresh only
 dashburn --no-color
 dashburn --help
 dashburn --version
 ```
+
+`dashburn demo` renders the dashboard on invented data, so it works before either
+sibling application is set up and never touches a credential, a configuration
+file, or the network. It reads once and does not poll. The amounts are fixed
+(`$42.10` remaining, `$12.00` over thirty days, `75.0%` of the 5-hour quota) and
+the dates follow the clock.
 
 ### Keys
 

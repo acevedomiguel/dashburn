@@ -102,3 +102,30 @@ func TestHelpReportsEngineVersion(t *testing.T) {
 		t.Error("engineVersion must never be empty")
 	}
 }
+
+func TestParseAcceptsDemo(t *testing.T) {
+	var stderr bytes.Buffer
+	opts, err := parse([]string{"demo"}, &stderr)
+	if err != nil {
+		t.Fatalf("parse error: %v", err)
+	}
+	if opts.command != "demo" {
+		t.Fatalf("command = %q, want demo", opts.command)
+	}
+	if opts.noColor {
+		t.Error("--no-color should not be set")
+	}
+}
+
+// flag.Parse stops at the first non-flag argument, so a flag written after the
+// subcommand has to be accepted by the parser itself.
+func TestParseAcceptsDemoWithNoColor(t *testing.T) {
+	var stderr bytes.Buffer
+	opts, err := parse([]string{"demo", "--no-color"}, &stderr)
+	if err != nil {
+		t.Fatalf("parse error: %v", err)
+	}
+	if opts.command != "demo" || !opts.noColor {
+		t.Fatalf("command = %q, noColor = %t", opts.command, opts.noColor)
+	}
+}
