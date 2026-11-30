@@ -113,7 +113,7 @@ test('terminal preview has explicit dimensions and alt text', async ({ page }) =
   await page.goto(BASE);
   const img = page.locator('.terminal-figure img');
   await expect(img).toHaveAttribute('width', '1400');
-  await expect(img).toHaveAttribute('height', '1035');
+  await expect(img).toHaveAttribute('height', '900');
   const alt = await img.getAttribute('alt');
   expect(alt?.length).toBeGreaterThan(40);
 });
