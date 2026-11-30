@@ -33,6 +33,8 @@ func DefaultPaths() (Paths, error) {
 		return Paths{}, fmt.Errorf("config: resolve user config dir: %w", err)
 	}
 
+	// The directory names are where an existing configuration already lives, so
+	// they are kept for compatibility rather than renamed.
 	kimiDir := filepath.Join(kimiBase, "kimiburn")
 	orDir := filepath.Join(orBase, "routeburn")
 	return Paths{

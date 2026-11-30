@@ -18,12 +18,17 @@ const (
 	OpenRouterAPIKeyAccount     = "api-key"
 )
 
-// Environment variables the sibling applications read credentials from.
+// Environment variables credentials are read from. The generic name wins when
+// both it and the legacy name are set; the legacy name keeps working so an
+// existing setup does not break on upgrade.
 const (
-	EnvKimiToken     = "KIMIBURN_TOKEN"
-	EnvManagementKey = "ROUTEBURN_MANAGEMENT_KEY"
-	EnvAPIKey        = "ROUTEBURN_API_KEY"
-	EnvOpenRouterKey = "OPENROUTER_API_KEY"
+	EnvKimiToken     = "KIMI_TOKEN"
+	EnvManagementKey = "OPENROUTER_MANAGEMENT_KEY"
+	EnvAPIKey        = "OPENROUTER_API_KEY"
+
+	EnvKimiTokenLegacy     = "KIMIBURN_TOKEN"
+	EnvManagementKeyLegacy = "ROUTEBURN_MANAGEMENT_KEY"
+	EnvAPIKeyLegacy        = "ROUTEBURN_API_KEY"
 )
 
 // Sentinel errors surfaced by the credential store.
@@ -106,15 +111,15 @@ func (s *Store) Resolve(ctx context.Context) (Creds, error) {
 		return Creds{}, err
 	}
 
-	kimi, err := s.resolve(ctx, []string{EnvKimiToken}, s.kimiKeyringEnabled, KimiService, KimiAccount, s.kimiTokenFile)
+	kimi, err := s.resolve(ctx, []string{EnvKimiToken, EnvKimiTokenLegacy}, s.kimiKeyringEnabled, KimiService, KimiAccount, s.kimiTokenFile)
 	if err != nil {
 		return Creds{}, err
 	}
-	management, err := s.resolve(ctx, []string{EnvManagementKey}, s.openRouterKeyringEnabled, OpenRouterService, OpenRouterManagementAccount, s.orManagementFile)
+	management, err := s.resolve(ctx, []string{EnvManagementKey, EnvManagementKeyLegacy}, s.openRouterKeyringEnabled, OpenRouterService, OpenRouterManagementAccount, s.orManagementFile)
 	if err != nil {
 		return Creds{}, err
 	}
-	apiKey, err := s.resolve(ctx, []string{EnvAPIKey, EnvOpenRouterKey}, s.openRouterKeyringEnabled, OpenRouterService, OpenRouterAPIKeyAccount, s.orAPIKeyFile)
+	apiKey, err := s.resolve(ctx, []string{EnvAPIKey, EnvAPIKeyLegacy}, s.openRouterKeyringEnabled, OpenRouterService, OpenRouterAPIKeyAccount, s.orAPIKeyFile)
 	if err != nil {
 		return Creds{}, err
 	}

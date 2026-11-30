@@ -4,7 +4,7 @@ Static site published to GitHub Pages at
 <https://acevedomiguel.github.io/dashburn/> by
 `.github/workflows/pages.yml`. Plain HTML/CSS with optional vanilla
 JavaScript — no build step, framework, or third-party resources. It shares its
-structure and tooling with the Kimiburn and RouteBurn sites.
+structure and tooling with the sibling project sites.
 
 ## Local preview
 
