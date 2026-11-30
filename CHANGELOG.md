@@ -1,3 +1,9 @@
+## [1.2.0](https://github.com/acevedomiguel/dashburn/compare/v1.1.0...v1.2.0) (2026-11-30)
+
+### Features
+
+* add a dashburn demo command on synthetic data ([fff336d](https://github.com/acevedomiguel/dashburn/commit/fff336d8ea822bdcf344a99b23d4005e8ac23fea))
+
 ## [1.1.0](https://github.com/acevedomiguel/dashburn/compare/v1.0.1...v1.1.0) (2026-11-26)
 
 ### Features
