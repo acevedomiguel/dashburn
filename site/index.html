@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DashBurn — Kimi Code and OpenRouter in one terminal dashboard</title>
+<meta name="description" content="DashBurn is a read-only terminal dashboard that shows Kimi Code quota and OpenRouter credits side by side, each refreshing on its own schedule, on data you already have.">
+<link rel="canonical" href="https://acevedomiguel.github.io/dashburn/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DashBurn — Kimi Code and OpenRouter in one terminal dashboard">
+<meta property="og:description" content="A read-only terminal dashboard for Kimi Code quota and OpenRouter credits, side by side.">
+<meta property="og:url" content="https://acevedomiguel.github.io/dashburn/">
+<meta property="og:image" content="https://acevedomiguel.github.io/dashburn/assets/images/social-preview.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0b0e11">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; media-src 'self'; worker-src 'none'">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/site.css">
+<script src="assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+
+<header class="site-header">
+  <nav class="nav" aria-label="Main">
+    <a class="wordmark" href="#top"><span class="wordmark-mark" aria-hidden="true">╭─╮</span> dashburn</a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#install">Install</a></li>
+      <li><a href="#quickstart">Quick start</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="https://github.com/acevedomiguel/dashburn">GitHub</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main id="main">
+
+  <section class="hero" id="top" aria-labelledby="hero-title">
+    <h1 id="hero-title">Kimi Code quota and OpenRouter credits, <span class="accent-warm">side by side</span>.</h1>
+    <p class="lede">DashBurn is a read-only terminal dashboard. It runs the shared Burn Blocks engines
+    for both providers, reads the credentials Kimiburn and RouteBurn already store, and renders
+    everything on one dense screen.</p>
+    <p class="hero-actions">
+      <a class="button button-primary" href="#install">Install DashBurn</a>
+      <a class="button button-secondary" href="https://github.com/acevedomiguel/dashburn">View on GitHub</a>
+    </p>
+    <p class="hero-try">DashBurn keeps no cache, sends no inference traffic, and never rotates or
+    revokes a credential.</p>
+  </section>
+
+  <section class="preview" aria-labelledby="preview-title">
+    <h2 id="preview-title" class="visually-hidden">Terminal preview</h2>
+    <figure class="terminal-figure">
+      <div class="terminal-window">
+        <div class="terminal-bar" aria-hidden="true">
+          <span class="terminal-dot"></span><span class="terminal-dot"></span><span class="terminal-dot"></span>
+          <span class="terminal-title">dashburn</span>
+        </div>
+        <picture>
+          <source srcset="assets/images/terminal-demo.avif" type="image/avif">
+          <source srcset="assets/images/terminal-demo.webp" type="image/webp">
+          <img src="assets/images/terminal-demo.png" width="1400" height="1035"
+               alt="DashBurn dashboard under a centred title: a Kimi Code column with a 5-hour quota panel and a monthly membership panel, and an OpenRouter column with a credits panel, a last-30-days panel and a scrollable daily spend table.">
+        </picture>
+      </div>
+      <figcaption>Synthetic example data, no real account figures.</figcaption>
+    </figure>
+  </section>
+
+  <section id="features" aria-labelledby="features-title">
+    <h2 id="features-title">Features</h2>
+    <ul class="feature-grid">
+      <li>
+        <h3>Both providers in one frame</h3>
+        <p>Kimi Code on the left, OpenRouter on the right on a wide terminal, stacked into a single
+        scrollable column on a narrow one.</p>
+      </li>
+      <li>
+        <h3>Independent refresh</h3>
+        <p>Each provider refreshes on its own schedule, 30 seconds by default, measured from
+        request completion. One provider being slow, unauthenticated, or down never delays or
+        blanks the other.</p>
+      </li>
+      <li>
+        <h3>No credentials of its own</h3>
+        <p>DashBurn reads what <code>kimiburn</code> and <code>routeburn</code> already manage —
+        environment, OS keyring, then a permission-restricted fallback file — without copying or
+        storing anything.</p>
+      </li>
+      <li>
+        <h3>Respects your existing setup</h3>
+        <p>It honours each provider's <code>base_url</code>, <code>refresh_interval</code>,
+        <code>keyring</code>, <code>theme</code>, and <code>color</code>, and the XDG paths the two
+        applications already use.</p>
+      </li>
+      <li>
+        <h3>Runway you can watch</h3>
+        <p>Kimi Code's local runway history is kept in memory for the current process, so the
+        estimate and the usage sparkline improve across reads without any cache file.</p>
+      </li>
+      <li>
+        <h3>One honest freshness stamp</h3>
+        <p>An <code>updated: HH:MM</code> marker pinned to the title row: minute resolution, the most
+        recent successful read across both providers, and no per-provider countdown.</p>
+      </li>
+    </ul>
+  </section>
+
+  <section id="panels" aria-labelledby="panels-title">
+    <h2 id="panels-title">What each side shows</h2>
+    <h3>Kimi Code</h3>
+    <p>The 5-hour quota and the monthly membership always render; the Monthly Code allocation and
+    the legacy 7-day quota appear only when the API reports them. Each panel shows the remaining
+    meter, the now-to-reset timeline, the reset countdown, the locally estimated runway and burn,
+    and a sparkline of the readings kept this process.</p>
+    <h3>OpenRouter</h3>
+    <p>Credits and the last-30-day totals, the prompt, completion, cached and reasoning token split,
+    the cost by model, and a scrollable one-row-per-UTC-day table with a pinned total. Runway is the
+    balance divided by the average daily spend over the previous 30 complete UTC days.</p>
+  </section>
+
+  <section id="install" aria-labelledby="install-title">
+    <h2 id="install-title">Installation</h2>
+
+    <h3>Homebrew (macOS and Linux)</h3>
+    <div class="command">
+      <pre tabindex="0"><code>brew tap acevedomiguel/dashburn
+brew install --cask dashburn
+dashburn --version</code></pre>
+    </div>
+    <p>The cask installs a prebuilt binary. The tap is a third-party tap, so Homebrew asks you to
+    trust it once with <code>brew trust --tap acevedomiguel/dashburn</code>.</p>
+
+    <h3>Go</h3>
+    <div class="command">
+      <pre tabindex="0"><code>go install github.com/acevedomiguel/dashburn/cmd/dashburn@latest</code></pre>
+    </div>
+
+    <h3>Prebuilt binaries</h3>
+    <p>Every release publishes Linux, macOS, and Windows archives plus a <code>checksums.txt</code>
+    on the <a href="https://github.com/acevedomiguel/dashburn/releases/latest">GitHub Releases page</a>.
+    Verify a download with <code>sha256sum -c checksums.txt --ignore-missing</code>.</p>
+  </section>
+
+  <section id="quickstart" aria-labelledby="quickstart-title">
+    <h2 id="quickstart-title">Quick start</h2>
+    <p>DashBurn has no credential of its own. It reads what the sibling applications already store,
+    so set up whichever providers you use:</p>
+    <div class="command">
+      <pre tabindex="0"><code>kimiburn setup     # stores the Kimi Code token
+routeburn setup    # stores the OpenRouter management key
+dashburn           # open the unified dashboard</code></pre>
+    </div>
+    <p>DashBurn runs with either provider configured. The other shows a short “not configured” hint
+    and everything else keeps working. Common flags:</p>
+    <div class="command">
+      <pre tabindex="0"><code>dashburn --refresh 45s      # override both providers' refresh interval
+dashburn --refresh 0        # manual refresh only
+dashburn --no-color
+dashburn --help</code></pre>
+    </div>
+  </section>
+
+  <section id="keys" aria-labelledby="keys-title">
+    <h2 id="keys-title">Keys</h2>
+    <table>
+      <thead>
+        <tr><th scope="col">Key</th><th scope="col">Action</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><kbd>r</kbd></td><td>Refresh both providers now (each is throttled to one attempt per 30 seconds)</td></tr>
+        <tr><td><kbd>↑</kbd> <kbd>↓</kbd> / <kbd>k</kbd> <kbd>j</kbd></td><td>Scroll the dashboard, or the focused daily table</td></tr>
+        <tr><td><kbd>PgUp</kbd> <kbd>PgDn</kbd></td><td>Scroll a page</td></tr>
+        <tr><td><kbd>Home</kbd> <kbd>End</kbd></td><td>Jump to the top or bottom</td></tr>
+        <tr><td><kbd>Tab</kbd></td><td>Focus the OpenRouter daily table so the scroll keys drive it</td></tr>
+        <tr><td><kbd>?</kbd></td><td>Toggle the Help overlay (panels, keys, and current warnings)</td></tr>
+        <tr><td><kbd>q</kbd> / <kbd>Esc</kbd></td><td>Quit (<kbd>Esc</kbd> and <kbd>?</kbd> close the Help overlay first)</td></tr>
+        <tr><td><kbd>Ctrl+C</kbd></td><td>Quit from anywhere</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section id="configuration" aria-labelledby="configuration-title">
+    <h2 id="configuration-title">Configuration</h2>
+    <p>DashBurn reads the sibling configuration files and never writes them:</p>
+    <table>
+      <thead>
+        <tr><th scope="col">Platform</th><th scope="col">Kimi Code</th><th scope="col">OpenRouter</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>macOS</td>
+          <td><code>~/Library/Application Support/kimiburn/config.yaml</code></td>
+          <td><code>~/Library/Application Support/routeburn/config.yaml</code></td>
+        </tr>
+        <tr>
+          <td>Linux</td>
+          <td><code>${XDG_CONFIG_HOME:-~/.config}/kimiburn/config.yaml</code></td>
+          <td><code>${XDG_CONFIG_HOME:-~/.config}/routeburn/config.yaml</code></td>
+        </tr>
+      </tbody>
+    </table>
+    <p>The environment overrides the siblings honour also apply here:
+    <code>KIMIBURN_BASE_URL</code>, <code>KIMIBURN_REFRESH_INTERVAL</code>,
+    <code>KIMIBURN_KEYRING</code>, <code>KIMIBURN_THEME</code>, <code>KIMIBURN_COLOR</code>,
+    <code>ROUTEBURN_REFRESH_INTERVAL</code>, <code>ROUTEBURN_KEYRING</code>,
+    <code>ROUTEBURN_THEME</code>, and <code>ROUTEBURN_COLOR</code>. Command-line flags win over
+    everything.</p>
+  </section>
+
+  <section id="security" aria-labelledby="security-title">
+    <h2 id="security-title">Security and privacy</h2>
+    <ul class="feature-list">
+      <li>This website is static. It never sees, requests, or transmits your tokens or account data — the application is separate and runs entirely on your machine.</li>
+      <li>No account data leaves the machine: DashBurn talks only to the Kimi Code and OpenRouter read-only endpoints and writes nothing to disk.</li>
+      <li>Nothing is cached, so there is no on-disk copy of your usage or credentials.</li>
+      <li>Authorization headers and secrets are never logged, rendered, or included in an error; both providers' error text is redacted before display.</li>
+      <li>DashBurn only reads data: no inference traffic, no purchases, no quota changes, no token creation, rotation, or revocation.</li>
+    </ul>
+  </section>
+
+  <section id="faq" aria-labelledby="faq-title">
+    <h2 id="faq-title">FAQ</h2>
+
+    <h3>Is DashBurn affiliated with Kimi, Moonshot AI, or OpenRouter?</h3>
+    <p>No. DashBurn is an independent open-source project and is not an official client of either
+    provider.</p>
+
+    <h3>Does this website see my token?</h3>
+    <p>No. The site is static pages served by GitHub Pages. It has no forms, no scripts that make
+    network requests, and no credential flow of any kind.</p>
+
+    <h3>Do I need both providers?</h3>
+    <p>No. DashBurn runs with either one configured. The missing side shows a short “not configured”
+    hint and the rest of the dashboard keeps working.</p>
+
+    <h3>Where does the data come from?</h3>
+    <p>From the credentials Kimiburn and RouteBurn already store. DashBurn does not ask for a token
+    and does not keep one of its own.</p>
+
+    <h3>Does it slow the other provider down?</h3>
+    <p>No. Each provider refreshes on its own schedule, measured from request completion, so a slow
+    or failing provider never delays or blanks the other.</p>
+  </section>
+
+  <section id="siblings" aria-labelledby="siblings-title">
+    <h2 id="siblings-title">Also in this family</h2>
+    <p><a href="https://acevedomiguel.github.io/kimiburn/">Kimiburn</a> is the Kimi Code side on its
+    own, with the rolling 5-hour window, the monthly membership, and a runway estimate.
+    <a href="https://acevedomiguel.github.io/routeburn/">RouteBurn</a> is the OpenRouter side:
+    remaining credits, the last 30 days of spend, and how long the balance lasts at the current
+    burn rate. Both share their engines through
+    <a href="https://github.com/acevedomiguel/burnblocks">Burn Blocks</a>.</p>
+  </section>
+
+  <section id="contribute" aria-labelledby="contribute-title">
+    <h2 id="contribute-title">Open source and contributing</h2>
+    <p>DashBurn is open source under the
+    <a href="https://github.com/acevedomiguel/dashburn/blob/main/LICENSE">MIT license</a>.
+    Browse the <a href="https://github.com/acevedomiguel/dashburn/issues">issue tracker</a> before
+    opening a pull request, and read the release notes on the
+    <a href="https://github.com/acevedomiguel/dashburn/releases">releases page</a>.</p>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p><strong>dashburn</strong> ·
+    <a href="https://github.com/acevedomiguel/dashburn">GitHub</a> ·
+    <a href="https://github.com/acevedomiguel/dashburn/blob/main/LICENSE">MIT license</a>
+  </p>
+  <p>An independent open-source project. Not affiliated with Kimi, Moonshot AI, or OpenRouter.</p>
+</footer>
+
+</body>
+</html>
