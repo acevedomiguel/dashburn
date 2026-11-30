@@ -1,0 +1,37 @@
+internal/config/config.go
+  s_673e8e734bd1fd::t_580a25b6b1404f 113-123
+README.md
+  s_673e8e734bd1fd::t_b136876f1b4326 6-9,28-30,32,62-63,66-67,158-160,162-165,168,172-174,223
+cmd/dashburn/main.go
+  s_673e8e734bd1fd::t_0600a4f82c5a50 2-4,233,246,257-259,271-272
+internal/config/paths.go
+  s_673e8e734bd1fd::t_97e2c2ef927626 36-37
+internal/credentials/store.go
+  s_673e8e734bd1fd::t_9f24677ac943a8 21-23,25-31,114,118,122
+internal/credentials/store_test.go
+  s_673e8e734bd1fd::t_42d2d182618250 129,140,184-223
+internal/ui/help.go
+  s_673e8e734bd1fd::t_f7a7a25f123174 48
+site/README.md
+  s_673e8e734bd1fd::t_393c3fe9cf2a34 7
+site/assets/css/site.css
+  s_673e8e734bd1fd::t_a8b7631f83352c 1-2
+site/index.html
+  s_673e8e734bd1fd::t_2fb69b06d8ce75 43-46,91-93,108-111,157-159,192-200,230
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "6fb7344fd948f3be0ee1f5df221d7c0c366ab7b6",
+  "prompts": {},
+  "sessions": {
+    "s_673e8e734bd1fd": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dd8a845f7ffeFUAW0YECgCpenu",
+        "model": "deepseek/deepseek-v4.1-flash"
+      },
+      "human_author": "Miguel Angel Acevedo <acevedomiguel@gmail.com>"
+    }
+  }
+}
