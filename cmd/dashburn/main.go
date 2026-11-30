@@ -71,6 +71,8 @@ func run(args []string, stdout, stderr io.Writer) int {
 	case "help":
 		printUsage(stdout)
 		return exitOK
+	case "demo":
+		return runDemo(opts, stdout, stderr)
 	}
 
 	paths, err := config.DefaultPaths()
@@ -126,6 +128,30 @@ func run(args []string, stdout, stderr io.Writer) int {
 	return exitOK
 }
 
+// runDemo opens the dashboard on the synthetic fixtures. It reads no
+// configuration and no credential, so it works before either sibling is set up.
+func runDemo(opts options, stdout, stderr io.Writer) int {
+	kimiSource, orSource := provider.DemoSources()
+	model := app.New(app.Deps{
+		Config: app.Config{
+			// Zero disables automatic refresh: the demo sources serve one
+			// reading and never schedule another.
+			KimiInterval:       0,
+			OpenRouterInterval: 0,
+			NoColor:            opts.noColor,
+			Version:            version,
+		},
+		Kimi:       kimiSource,
+		OpenRouter: orSource,
+		Warnings:   []string{"Demo mode: every value shown is synthetic."},
+	})
+	if _, err := tea.NewProgram(model, tea.WithInput(os.Stdin), tea.WithOutput(stdout)).Run(); err != nil {
+		fmt.Fprintf(stderr, "dashburn: %s\n", err)
+		return exitFailure
+	}
+	return exitOK
+}
+
 // parse turns argv into options.
 func parse(args []string, stderr io.Writer) (options, error) {
 	for _, a := range args {
@@ -162,6 +188,12 @@ func parse(args []string, stderr io.Writer) (options, error) {
 		opts.command = "dashboard"
 	case len(rest) == 1 && (rest[0] == "help" || rest[0] == "version"):
 		opts.command = rest[0]
+	case len(rest) == 1 && rest[0] == "demo":
+		opts.command = "demo"
+	case len(rest) == 2 && rest[0] == "demo" && rest[1] == "--no-color":
+		// flag.Parse stops at the first non-flag argument, so a flag written
+		// after the subcommand has to be accepted here.
+		opts.command, opts.noColor = "demo", true
 	default:
 		return options{}, &usageError{msg: fmt.Sprintf("unknown command %q", strings.Join(rest, " "))}
 	}
@@ -230,6 +262,7 @@ func credentialsInstructions() string {
 func printUsage(w io.Writer) {
 	fmt.Fprint(w, "Usage:\n"+
 		"  dashburn                  Start the unified live dashboard\n"+
+		"  dashburn demo             Open the dashboard on synthetic data\n"+
 		"  dashburn --version        Print version and exit\n"+
 		"  dashburn --help           Print this help and exit\n"+
 		"\nFlags:\n"+
