@@ -10,6 +10,9 @@
 # Test and coverage artifacts
 *.test
 coverage.out
+/test-results/
+/lighthouse-report/
+/playwright-report/
 
 # Node release tooling
 node_modules/
