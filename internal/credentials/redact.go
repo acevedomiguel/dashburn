@@ -1,6 +1,5 @@
-// Package credentials resolves the credentials the existing kimiburn and
-// routeburn applications already store, and redacts secrets from anything a
-// user can see. It is strictly read-only: DashBurn never stores, rotates, or
+// Package credentials resolves the credentials already configured on the
+// machine, and redacts secrets from anything a user can see. It is strictly read-only: DashBurn never stores, rotates, or
 // revokes a credential.
 package credentials
 

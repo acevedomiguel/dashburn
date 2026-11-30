@@ -1,5 +1,5 @@
-// Package provider adapts the public kimiburn and routeburn Go libraries into
-// the two read-only sources DashBurn polls. Each source owns exactly one
+// Package provider adapts the public Burn Blocks provider libraries into the
+// two read-only sources DashBurn polls. Each source owns exactly one
 // provider, serialises its own requests, and retains in-memory state so runway
 // estimates improve across reads. Nothing here reads or writes a cache.
 package provider
@@ -32,7 +32,7 @@ type OpenRouterSource interface {
 	NextRefreshAllowed() time.Time
 }
 
-// Kimi polls one Kimi Code account through the kimiburn library.
+// Kimi polls one Kimi Code account through the Burn Blocks kimi library.
 type Kimi struct {
 	mu     sync.Mutex
 	source kimi.UsageSource
@@ -72,7 +72,7 @@ func (k *Kimi) NextRefreshAllowed() time.Time {
 	return k.source.NextRefreshAllowedAt()
 }
 
-// OpenRouter polls one OpenRouter account through the routeburn library.
+// OpenRouter polls one OpenRouter account through the Burn Blocks openrouter library.
 type OpenRouter struct {
 	mu     sync.Mutex
 	client *openrouter.Client

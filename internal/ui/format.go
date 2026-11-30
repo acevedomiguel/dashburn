@@ -12,8 +12,8 @@ import (
 	"github.com/acevedomiguel/burnblocks/openrouter"
 )
 
-// --- Kimi Code formatting (kimiburn's helpers are not part of its public
-// library surface, so DashBurn re-derives the same presentation). ---
+// --- Kimi Code formatting (the provider library does not expose its
+// formatting helpers, so DashBurn re-derives the same presentation). ---
 
 // FormatPercent renders a valid ratio at one decimal place. Missing and invalid
 // values never become a plausible-looking zero.
@@ -110,8 +110,8 @@ func formatDuration(d time.Duration, round bool) string {
 	return fmt.Sprintf("%dd %dh", days, hours)
 }
 
-// --- OpenRouter formatting (routeburn's domain helpers are not part of its
-// public library surface either). ---
+// --- OpenRouter formatting (the provider library does not expose its domain
+// helpers either). ---
 
 // FormatCredits renders a USD amount with two decimals.
 func FormatCredits(v float64) string {

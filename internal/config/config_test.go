@@ -21,8 +21,8 @@ func writeFile(t *testing.T, dir, name, body string) string {
 func TestLoadDefaultsWhenFilesAreMissing(t *testing.T) {
 	dir := t.TempDir()
 	paths := Paths{
-		KimiConfigFile:       filepath.Join(dir, "kimiburn.yaml"),
-		OpenRouterConfigFile: filepath.Join(dir, "routeburn.yaml"),
+		KimiConfigFile:       filepath.Join(dir, "kimi.yaml"),
+		OpenRouterConfigFile: filepath.Join(dir, "openrouter.yaml"),
 	}
 	settings, warnings := Load(paths, map[string]string{})
 	if len(warnings) != 0 {
@@ -41,8 +41,8 @@ func TestLoadDefaultsWhenFilesAreMissing(t *testing.T) {
 
 func TestLoadReadsSiblingFiles(t *testing.T) {
 	dir := t.TempDir()
-	kimiFile := writeFile(t, dir, "kimiburn.yaml", "version: 1\nrefresh_interval: 45s\nbase_url: https://api.kimi.ai/coding/v1\nkeyring: false\n")
-	orFile := writeFile(t, dir, "routeburn.yaml", "version: 1\nrefresh_interval: 15s\n")
+	kimiFile := writeFile(t, dir, "kimi.yaml", "version: 1\nrefresh_interval: 45s\nbase_url: https://api.kimi.ai/coding/v1\nkeyring: false\n")
+	orFile := writeFile(t, dir, "openrouter.yaml", "version: 1\nrefresh_interval: 15s\n")
 
 	settings, warnings := Load(Paths{KimiConfigFile: kimiFile, OpenRouterConfigFile: orFile}, map[string]string{})
 	if len(warnings) != 0 {
@@ -55,7 +55,7 @@ func TestLoadReadsSiblingFiles(t *testing.T) {
 		t.Errorf("Kimi interval = %s", settings.Kimi.RefreshInterval)
 	}
 	if settings.Kimi.Keyring {
-		t.Error("kimiburn keyring should be disabled")
+		t.Error("the Kimi Code keyring should be disabled")
 	}
 	if settings.OpenRouter.RefreshInterval != 15*time.Second {
 		t.Errorf("OpenRouter interval = %s", settings.OpenRouter.RefreshInterval)
@@ -64,7 +64,7 @@ func TestLoadReadsSiblingFiles(t *testing.T) {
 
 func TestLoadEnvOverridesFile(t *testing.T) {
 	dir := t.TempDir()
-	kimiFile := writeFile(t, dir, "kimiburn.yaml", "version: 1\nrefresh_interval: 45s\n")
+	kimiFile := writeFile(t, dir, "kimi.yaml", "version: 1\nrefresh_interval: 45s\n")
 	env := map[string]string{
 		"KIMIBURN_REFRESH_INTERVAL": "90s",
 		"KIMIBURN_KEYRING":          "false",
@@ -83,7 +83,7 @@ func TestLoadEnvOverridesFile(t *testing.T) {
 
 func TestLoadClampsIntervals(t *testing.T) {
 	dir := t.TempDir()
-	kimiFile := writeFile(t, dir, "kimiburn.yaml", "version: 1\nrefresh_interval: 2s\n")
+	kimiFile := writeFile(t, dir, "kimi.yaml", "version: 1\nrefresh_interval: 2s\n")
 	settings, warnings := Load(Paths{KimiConfigFile: kimiFile}, map[string]string{})
 	if settings.Kimi.RefreshInterval != MinRefreshInterval {
 		t.Errorf("interval = %s, want %s", settings.Kimi.RefreshInterval, MinRefreshInterval)
@@ -95,7 +95,7 @@ func TestLoadClampsIntervals(t *testing.T) {
 
 func TestLoadMalformedFileWarnsAndDefaults(t *testing.T) {
 	dir := t.TempDir()
-	bad := writeFile(t, dir, "kimiburn.yaml", "version: [this is not valid\n")
+	bad := writeFile(t, dir, "kimi.yaml", "version: [this is not valid\n")
 	settings, warnings := Load(Paths{KimiConfigFile: bad}, map[string]string{})
 	if len(warnings) == 0 {
 		t.Fatal("expected a parse warning")
