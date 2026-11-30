@@ -1,0 +1,33 @@
+internal/ui/dashboard_test.go
+  s_673e8e734bd1fd::t_05e158bb7c7983 167-168,170
+internal/config/config.go
+  s_673e8e734bd1fd::t_2ee4fda21b63b4 2-3,29,38,59,70,80-82,92,129,150,227-228
+internal/config/config_test.go
+  s_673e8e734bd1fd::t_f6344f87b56c00 24-25,44-45,58,67,86,98
+internal/config/paths.go
+  s_673e8e734bd1fd::t_2f80e22fa35946 53,79
+internal/credentials/redact.go
+  s_673e8e734bd1fd::t_ba9ea2c16598bd 1-2
+internal/provider/provider.go
+  s_673e8e734bd1fd::t_886ef7da13c9c9 1-2,35,75
+internal/ui/fixture_test.go
+  s_673e8e734bd1fd::t_b7133002edca97 60
+internal/ui/format.go
+  s_673e8e734bd1fd::t_8e34d1304d7cbc 15-16,113-114
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "893f958c4ba9e9cc0dd52d2c5c02d83fd028b231",
+  "prompts": {},
+  "sessions": {
+    "s_673e8e734bd1fd": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dd8a845f7ffeFUAW0YECgCpenu",
+        "model": "deepseek/deepseek-v4.1-flash"
+      },
+      "human_author": "Miguel Angel Acevedo <acevedomiguel@gmail.com>"
+    }
+  }
+}
