@@ -14,6 +14,10 @@ inference traffic, and never rotates or revokes a credential.
 > endpoints, stores nothing on disk, and never invents a value the provider did
 > not report.
 
+![DashBurn showing a Kimi Code quota panel beside OpenRouter credits, 30-day spend, and a per-day table](docs/images/dashburn-wide.png)
+
+*Synthetic data. Kimi Code on the left, OpenRouter on the right, both in one frame.*
+
 ## What it does
 
 - Renders both providers in one frame: Kimi Code on the left, OpenRouter on the
@@ -32,6 +36,10 @@ inference traffic, and never rotates or revokes a credential.
 - Shows one freshness stamp, `updated: HH:MM`, pinned to the right of the title
   row: minute resolution, the most recent successful read across both providers,
   and no per-provider countdown.
+
+![The same dashboard stacked into a single column on a narrow terminal](docs/images/dashburn-narrow.png)
+
+*The same frame stacked into one scrollable column on a narrow terminal.*
 
 ### Kimi Code panels
 
