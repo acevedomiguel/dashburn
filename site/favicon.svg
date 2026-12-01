@@ -1,5 +1,14 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="12" fill="#0b0e11"/>
-  <rect x="6" y="6" width="52" height="52" rx="8" fill="none" stroke="#4fc1d6" stroke-width="3"/>
-  <text x="32" y="42" font-family="ui-monospace, Menlo, monospace" font-size="26" font-weight="bold" fill="#ffaf00" text-anchor="middle">db</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="DashBurn">
+  <title>DashBurn</title>
+  <rect width="64" height="64" rx="14" fill="#0b0e11"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" fill="none" stroke="#232c34" stroke-width="3"/>
+  <g stroke="#3a444e" stroke-width="2.5" stroke-linecap="round">
+    <line x1="9" y1="42" x2="12.5" y2="42"/>
+    <line x1="51.5" y1="42" x2="55" y2="42"/>
+    <line x1="32" y1="19" x2="32" y2="22.5"/>
+  </g>
+  <path d="M14 42a18 18 0 0 1 8-14.82" fill="none" stroke="#ffaf00" stroke-width="6" stroke-linecap="round"/>
+  <path d="M22 27.18A18 18 0 0 1 50 42" fill="none" stroke="#67d4e8" stroke-width="6" stroke-linecap="round"/>
+  <line x1="32" y1="42" x2="39" y2="30" stroke="#ffaf00" stroke-width="4.5" stroke-linecap="round"/>
+  <circle cx="32" cy="42" r="4.5" fill="#e6edf3"/>
 </svg>

@@ -101,20 +101,27 @@ body {
   padding: 0.75rem 1.25rem;
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
+  align-items: center;
   gap: 0.5rem 1.5rem;
 }
 
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   font-family: var(--mono);
   font-weight: 700;
   font-size: 1.125rem;
+  line-height: 1;
   color: var(--text);
   text-decoration: none;
 }
 
 .wordmark-mark {
-  color: var(--accent-cool);
+  display: block;
+  width: 1.375rem;
+  height: 1.375rem;
+  flex: none;
 }
 
 .nav-links {
