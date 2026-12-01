@@ -3,11 +3,10 @@
 **One read-only terminal dashboard for Kimi Code quota and OpenRouter credits,
 side by side.**
 
-DashBurn is the terminal UI for the shared
-[Burn Blocks](https://github.com/acevedomiguel/burnblocks) engines. It shows your
-Kimi Code quota and OpenRouter credits in one view: what remains, when it resets,
-and how long it will last at your current burn rate. It keeps no cache, sends no
-inference traffic, and never rotates or revokes a credential.
+DashBurn is a terminal dashboard that shows your Kimi Code quota and
+OpenRouter credits in one view: what remains, when it resets, and how long it
+will last at your current burn rate. It keeps no cache, sends no inference
+traffic, and never rotates or revokes a credential.
 
 > DashBurn only reads data. It talks to the Kimi Code and OpenRouter read-only
 > endpoints, stores nothing on disk, and never invents a value the provider did
