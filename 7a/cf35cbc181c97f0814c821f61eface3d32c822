@@ -1,0 +1,27 @@
+site/favicon.svg
+  s_218f8479b9ce74::t_05cd0dd8b484f7 1-13
+site/index.html
+  s_218f8479b9ce74::t_b9715715e1d98a 28
+assets-src/social-preview.html
+  s_218f8479b9ce74::t_6586f0af8425b4 21-23,29,52-66
+site/404.html
+  s_218f8479b9ce74::t_51589bc2f17e49 19
+site/assets/css/site.css
+  s_218f8479b9ce74::t_223df2e0a06bc2 104,109-111,115,121-124
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "7acf35cbc181c97f0814c821f61eface3d32c822",
+  "prompts": {},
+  "sessions": {
+    "s_218f8479b9ce74": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dce85a534ffeGNgKZoYG9XIRes",
+        "model": "deepseek/deepseek-v4.1-flash"
+      },
+      "human_author": "Miguel Angel Acevedo <acevedomiguel@gmail.com>"
+    }
+  }
+}
