@@ -1,3 +1,9 @@
+## [1.4.0](https://github.com/acevedomiguel/dashburn/compare/v1.3.0...v1.4.0) (2026-12-01)
+
+### Features
+
+* replace the wordmark glyph with a dashboard gauge logo ([#12](https://github.com/acevedomiguel/dashburn/issues/12)) ([e95ffc8](https://github.com/acevedomiguel/dashburn/commit/e95ffc8ea582ab4fe4ceac6cd5a88d39cb84c88c))
+
 ## [1.3.0](https://github.com/acevedomiguel/dashburn/compare/v1.2.0...v1.3.0) (2026-11-30)
 
 ### Features
