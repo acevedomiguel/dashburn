@@ -1,3 +1,9 @@
+## [1.4.1](https://github.com/acevedomiguel/dashburn/compare/v1.4.0...v1.4.1) (2026-12-01)
+
+### Bug Fixes
+
+* remove the burn blocks framing from the page and readme ([#13](https://github.com/acevedomiguel/dashburn/issues/13)) ([a7dfd5e](https://github.com/acevedomiguel/dashburn/commit/a7dfd5ef28490a6889b472beb3104582ae3bef66))
+
 ## [1.4.0](https://github.com/acevedomiguel/dashburn/compare/v1.3.0...v1.4.0) (2026-12-01)
 
 ### Features
