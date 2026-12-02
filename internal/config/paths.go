@@ -8,17 +8,30 @@ import (
 )
 
 // Paths holds every sibling location DashBurn reads. DashBurn never writes
-// these files: it reads only the configuration and credentials the two
+// these files: it reads only the configuration and credentials the sibling
 // applications already own.
+//
+// Each provider has a current (generic) location and a legacy location. The
+// legacy fields are read only as a fallback, so an existing configuration and
+// credential keep working after the rename; nothing is ever written there.
 type Paths struct {
 	KimiConfigDir  string
 	KimiConfigFile string
 	KimiTokenFile  string
 
+	KimiLegacyConfigDir  string
+	KimiLegacyConfigFile string
+	KimiLegacyTokenFile  string
+
 	OpenRouterConfigDir  string
 	OpenRouterConfigFile string
 	OpenRouterManageFile string
 	OpenRouterAPIKeyFile string
+
+	OpenRouterLegacyConfigDir  string
+	OpenRouterLegacyConfigFile string
+	OpenRouterLegacyManageFile string
+	OpenRouterLegacyAPIKeyFile string
 }
 
 // DefaultPaths resolves the two sibling configuration directories the same way
@@ -33,18 +46,31 @@ func DefaultPaths() (Paths, error) {
 		return Paths{}, fmt.Errorf("config: resolve user config dir: %w", err)
 	}
 
-	// The directory names are where an existing configuration already lives, so
-	// they are kept for compatibility rather than renamed.
-	kimiDir := filepath.Join(kimiBase, "kimiburn")
-	orDir := filepath.Join(orBase, "routeburn")
+	// The generic directory names match the sibling applications after their
+	// rename. The legacy names are kept only as a read-only fallback.
+	kimiDir := filepath.Join(kimiBase, "burnblocks", "kimi")
+	kimiLegacyDir := filepath.Join(kimiBase, "kimiburn")
+	orDir := filepath.Join(orBase, "burnblocks", "openrouter")
+	orLegacyDir := filepath.Join(orBase, "routeburn")
+
 	return Paths{
-		KimiConfigDir:        kimiDir,
-		KimiConfigFile:       filepath.Join(kimiDir, "config.yaml"),
-		KimiTokenFile:        filepath.Join(kimiDir, "token"),
+		KimiConfigDir:  kimiDir,
+		KimiConfigFile: filepath.Join(kimiDir, "config.yaml"),
+		KimiTokenFile:  filepath.Join(kimiDir, "token"),
+
+		KimiLegacyConfigDir:  kimiLegacyDir,
+		KimiLegacyConfigFile: filepath.Join(kimiLegacyDir, "config.yaml"),
+		KimiLegacyTokenFile:  filepath.Join(kimiLegacyDir, "token"),
+
 		OpenRouterConfigDir:  orDir,
 		OpenRouterConfigFile: filepath.Join(orDir, "config.yaml"),
 		OpenRouterManageFile: filepath.Join(orDir, "management-token"),
 		OpenRouterAPIKeyFile: filepath.Join(orDir, "api-key"),
+
+		OpenRouterLegacyConfigDir:  orLegacyDir,
+		OpenRouterLegacyConfigFile: filepath.Join(orLegacyDir, "config.yaml"),
+		OpenRouterLegacyManageFile: filepath.Join(orLegacyDir, "management-token"),
+		OpenRouterLegacyAPIKeyFile: filepath.Join(orLegacyDir, "api-key"),
 	}, nil
 }
 

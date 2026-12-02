@@ -140,3 +140,62 @@ func TestColorsEnabledHonoursNoColorEnv(t *testing.T) {
 		t.Error("NO_COLOR should disable colours")
 	}
 }
+
+// The generic config file is the documented location; the legacy file is read
+// only when the generic one is absent, so an existing setup keeps working.
+func TestLoadPrefersTheGenericConfigFile(t *testing.T) {
+	dir := t.TempDir()
+	generic := writeFile(t, dir, "config.yaml", "version: 1\nrefresh_interval: 45s\n")
+	legacy := writeFile(t, dir, "legacy.yaml", "version: 1\nrefresh_interval: 90s\n")
+
+	settings, warnings := Load(Paths{KimiConfigFile: generic, KimiLegacyConfigFile: legacy}, map[string]string{})
+	if len(warnings) != 0 {
+		t.Fatalf("unexpected warnings: %v", warnings)
+	}
+	if settings.Kimi.RefreshInterval != 45*time.Second {
+		t.Errorf("interval = %s, want 45s from the generic file", settings.Kimi.RefreshInterval)
+	}
+}
+
+func TestLoadFallsBackToTheLegacyConfigFile(t *testing.T) {
+	dir := t.TempDir()
+	legacy := writeFile(t, dir, "legacy.yaml", "version: 1\nrefresh_interval: 90s\n")
+
+	settings, warnings := Load(Paths{
+		KimiConfigFile:       filepath.Join(dir, "absent-config.yaml"),
+		KimiLegacyConfigFile: legacy,
+	}, map[string]string{})
+	if len(warnings) != 0 {
+		t.Fatalf("unexpected warnings: %v", warnings)
+	}
+	if settings.Kimi.RefreshInterval != 90*time.Second {
+		t.Errorf("interval = %s, want 90s from the legacy file", settings.Kimi.RefreshInterval)
+	}
+}
+
+// End to end through the real DefaultPaths: a configuration that only exists in
+// the legacy location is still found after the rename.
+func TestLoadReadsTheLegacyLocationThroughDefaultPaths(t *testing.T) {
+	configHome := t.TempDir()
+	t.Setenv("XDG_CONFIG_HOME", configHome)
+
+	legacyDir := filepath.Join(configHome, "kimiburn")
+	if err := os.MkdirAll(legacyDir, 0o700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(legacyDir, "config.yaml"), []byte("version: 1\nrefresh_interval: 90s\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	paths, err := DefaultPaths()
+	if err != nil {
+		t.Fatal(err)
+	}
+	settings, warnings := Load(paths, map[string]string{})
+	if len(warnings) != 0 {
+		t.Fatalf("unexpected warnings: %v", warnings)
+	}
+	if settings.Kimi.RefreshInterval != 90*time.Second {
+		t.Errorf("interval = %s, want 90s from the legacy location", settings.Kimi.RefreshInterval)
+	}
+}
