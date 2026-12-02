@@ -125,7 +125,7 @@ func Load(paths Paths, env map[string]string) (Settings, []string) {
 	var warnings []string
 
 	var kimi kimiFile
-	if err := readYAML(paths.KimiConfigFile, &kimi); err != nil {
+	if err := readYAML(firstExisting(paths.KimiConfigFile, paths.KimiLegacyConfigFile), &kimi); err != nil {
 		warnings = append(warnings, "Kimi Code config: "+err.Error())
 	} else {
 		if strings.TrimSpace(kimi.BaseURL) != "" {
@@ -146,7 +146,7 @@ func Load(paths Paths, env map[string]string) (Settings, []string) {
 	}
 
 	var or routeBurnFile
-	if err := readYAML(paths.OpenRouterConfigFile, &or); err != nil {
+	if err := readYAML(firstExisting(paths.OpenRouterConfigFile, paths.OpenRouterLegacyConfigFile), &or); err != nil {
 		warnings = append(warnings, "OpenRouter config: "+err.Error())
 	} else {
 		if or.RefreshInterval != 0 {
@@ -278,6 +278,21 @@ func parseInterval(v string) (*time.Duration, error) {
 		return nil, err
 	}
 	return &d, nil
+}
+
+// firstExisting returns the first path that exists, or "" when none do, so a
+// caller can prefer the current location and fall back to the legacy one
+// without treating a missing file as an error.
+func firstExisting(paths ...string) string {
+	for _, p := range paths {
+		if p == "" {
+			continue
+		}
+		if _, err := os.Stat(p); err == nil {
+			return p
+		}
+	}
+	return ""
 }
 
 // readYAML decodes the first document of path into dst. A missing file leaves

@@ -2,9 +2,8 @@
 
 DashBurn is a read-only terminal dashboard that shows Kimi Code quota beside
 OpenRouter credits. It consumes the shared Burn Blocks engines
-(`github.com/acevedomiguel/burnblocks`) and reads the credentials its siblings
-[Kimiburn](../kimiburn) and [Routeburn](../routeburn) already store, adapting
-their Go, Charm, and release patterns.
+(`github.com/acevedomiguel/burnblocks`) and reads the credentials its sibling
+applications already store, adapting their Go, Charm, and release patterns.
 
 ## Product and credential boundaries
 

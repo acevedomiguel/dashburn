@@ -31,7 +31,7 @@ func TestResolvePrefersEnvironment(t *testing.T) {
 		t.Fatal(err)
 	}
 	store := NewStore(Options{
-		Keyring:            fakeKeyring{values: map[string]string{"kimiburn/token": "from-keyring"}},
+		Keyring:            fakeKeyring{values: map[string]string{KimiService + "/" + KimiAccount: "from-keyring"}},
 		KimiKeyringEnabled: true,
 		KimiTokenFile:      file,
 		Env:                map[string]string{EnvKimiToken: "from-env"},
@@ -53,7 +53,7 @@ func TestResolveFallsBackToKeyringThenFile(t *testing.T) {
 	}
 
 	store := NewStore(Options{
-		Keyring:            fakeKeyring{values: map[string]string{"kimiburn/token": "from-keyring"}},
+		Keyring:            fakeKeyring{values: map[string]string{KimiService + "/" + KimiAccount: "from-keyring"}},
 		KimiKeyringEnabled: true,
 		KimiTokenFile:      file,
 		Env:                map[string]string{},
@@ -68,7 +68,7 @@ func TestResolveFallsBackToKeyringThenFile(t *testing.T) {
 
 	// With the keyring disabled, the 0600 file wins.
 	store = NewStore(Options{
-		Keyring:            fakeKeyring{values: map[string]string{"kimiburn/token": "from-keyring"}},
+		Keyring:            fakeKeyring{values: map[string]string{KimiService + "/" + KimiAccount: "from-keyring"}},
 		KimiKeyringEnabled: false,
 		KimiTokenFile:      file,
 		Env:                map[string]string{},
@@ -219,5 +219,116 @@ func TestResolveFallsBackToTheLegacyVariables(t *testing.T) {
 	}
 	if creds.ManagementKey != "legacy-management" {
 		t.Errorf("ManagementKey = %q, want the legacy variable to keep working", creds.ManagementKey)
+	}
+}
+
+// The generic keyring service is the documented one; the legacy service keeps
+// working so an existing keyring entry is still found after the rename.
+func TestResolvePrefersTheGenericKeyringService(t *testing.T) {
+	store := NewStore(Options{
+		Keyring: fakeKeyring{values: map[string]string{
+			KimiService + "/" + KimiAccount:       "generic",
+			KimiServiceLegacy + "/" + KimiAccount: "legacy",
+		}},
+		KimiKeyringEnabled: true,
+		Env:                map[string]string{},
+	})
+
+	creds, err := store.Resolve(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if creds.KimiToken != "generic" {
+		t.Fatalf("KimiToken = %q, want the generic service to win", creds.KimiToken)
+	}
+}
+
+func TestResolveFallsBackToTheLegacyKeyringService(t *testing.T) {
+	store := NewStore(Options{
+		Keyring: fakeKeyring{values: map[string]string{
+			KimiServiceLegacy + "/" + KimiAccount: "legacy",
+		}},
+		KimiKeyringEnabled: true,
+		Env:                map[string]string{},
+	})
+
+	creds, err := store.Resolve(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if creds.KimiToken != "legacy" {
+		t.Fatalf("KimiToken = %q, want the legacy service to keep working", creds.KimiToken)
+	}
+}
+
+func TestResolvePrefersTheGenericFileOverTheLegacyFile(t *testing.T) {
+	dir := t.TempDir()
+	file := filepath.Join(dir, "token")
+	legacy := filepath.Join(dir, "legacy-token")
+	if err := os.WriteFile(file, []byte("from-new"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(legacy, []byte("from-legacy"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	store := NewStore(Options{
+		KimiKeyringEnabled:  false,
+		KimiTokenFile:       file,
+		KimiLegacyTokenFile: legacy,
+		Env:                 map[string]string{},
+	})
+	creds, err := store.Resolve(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if creds.KimiToken != "from-new" {
+		t.Fatalf("KimiToken = %q, want the generic file to win", creds.KimiToken)
+	}
+}
+
+func TestResolveFallsBackToTheLegacyFile(t *testing.T) {
+	dir := t.TempDir()
+	legacy := filepath.Join(dir, "legacy-token")
+	if err := os.WriteFile(legacy, []byte("from-legacy"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	store := NewStore(Options{
+		KimiKeyringEnabled:  false,
+		KimiTokenFile:       filepath.Join(dir, "absent-token"),
+		KimiLegacyTokenFile: legacy,
+		Env:                 map[string]string{},
+	})
+	creds, err := store.Resolve(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if creds.KimiToken != "from-legacy" {
+		t.Fatalf("KimiToken = %q, want the legacy file to keep working", creds.KimiToken)
+	}
+}
+
+func TestResolveRejectsInsecureLegacyFile(t *testing.T) {
+	if !PermissionsAreEnforced {
+		t.Skip("POSIX permission bits are not enforced on this platform")
+	}
+	dir := t.TempDir()
+	legacy := filepath.Join(dir, "legacy-token")
+	if err := os.WriteFile(legacy, []byte("wide-open"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(legacy, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	store := NewStore(Options{
+		KimiKeyringEnabled:  false,
+		KimiTokenFile:       filepath.Join(dir, "absent-token"),
+		KimiLegacyTokenFile: legacy,
+		Env:                 map[string]string{},
+	})
+	if _, err := store.Resolve(context.Background()); !errors.Is(err, ErrInsecurePermissions) {
+		t.Fatalf("err = %v, want ErrInsecurePermissions", err)
 	}
 }

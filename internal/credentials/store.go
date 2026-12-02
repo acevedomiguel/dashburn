@@ -8,12 +8,16 @@ import (
 	"strings"
 )
 
-// Service names and accounts owned by the sibling applications.
+// Service names and accounts owned by the sibling applications. The generic
+// names match the sibling applications after their rename; the legacy names are
+// read only as a fallback so an existing keyring entry keeps working.
 const (
-	KimiService = "kimiburn"
-	KimiAccount = "token"
+	KimiService       = "burnblocks/kimi"
+	KimiServiceLegacy = "kimiburn"
+	KimiAccount       = "token"
 
-	OpenRouterService           = "routeburn"
+	OpenRouterService           = "burnblocks/openrouter"
+	OpenRouterServiceLegacy     = "routeburn"
 	OpenRouterManagementAccount = "management"
 	OpenRouterAPIKeyAccount     = "api-key"
 )
@@ -45,10 +49,13 @@ type Options struct {
 	KimiKeyringEnabled       bool
 	OpenRouterKeyringEnabled bool
 
-	KimiTokenFile            string
-	OpenRouterManagementFile string
-	OpenRouterAPIKeyFile     string
-	Env                      map[string]string
+	KimiTokenFile                  string
+	KimiLegacyTokenFile            string
+	OpenRouterManagementFile       string
+	OpenRouterLegacyManagementFile string
+	OpenRouterAPIKeyFile           string
+	OpenRouterLegacyAPIKeyFile     string
+	Env                            map[string]string
 }
 
 // Store resolves credentials from the same surfaces the sibling applications
@@ -58,9 +65,12 @@ type Store struct {
 	kimiKeyringEnabled       bool
 	openRouterKeyringEnabled bool
 
-	kimiTokenFile    string
-	orManagementFile string
-	orAPIKeyFile     string
+	kimiTokenFile          string
+	kimiLegacyTokenFile    string
+	orManagementFile       string
+	orLegacyManagementFile string
+	orAPIKeyFile           string
+	orLegacyAPIKeyFile     string
 
 	// env overrides the process environment; nil means os.Getenv.
 	env map[string]string
@@ -73,8 +83,11 @@ func NewStore(opts Options) *Store {
 		kimiKeyringEnabled:       opts.KimiKeyringEnabled && opts.Keyring != nil,
 		openRouterKeyringEnabled: opts.OpenRouterKeyringEnabled && opts.Keyring != nil,
 		kimiTokenFile:            opts.KimiTokenFile,
+		kimiLegacyTokenFile:      opts.KimiLegacyTokenFile,
 		orManagementFile:         opts.OpenRouterManagementFile,
+		orLegacyManagementFile:   opts.OpenRouterLegacyManagementFile,
 		orAPIKeyFile:             opts.OpenRouterAPIKeyFile,
+		orLegacyAPIKeyFile:       opts.OpenRouterLegacyAPIKeyFile,
 		env:                      opts.Env,
 	}
 }
@@ -111,15 +124,15 @@ func (s *Store) Resolve(ctx context.Context) (Creds, error) {
 		return Creds{}, err
 	}
 
-	kimi, err := s.resolve(ctx, []string{EnvKimiToken, EnvKimiTokenLegacy}, s.kimiKeyringEnabled, KimiService, KimiAccount, s.kimiTokenFile)
+	kimi, err := s.resolve(ctx, []string{EnvKimiToken, EnvKimiTokenLegacy}, s.kimiKeyringEnabled, KimiService, KimiServiceLegacy, KimiAccount, s.kimiTokenFile, s.kimiLegacyTokenFile)
 	if err != nil {
 		return Creds{}, err
 	}
-	management, err := s.resolve(ctx, []string{EnvManagementKey, EnvManagementKeyLegacy}, s.openRouterKeyringEnabled, OpenRouterService, OpenRouterManagementAccount, s.orManagementFile)
+	management, err := s.resolve(ctx, []string{EnvManagementKey, EnvManagementKeyLegacy}, s.openRouterKeyringEnabled, OpenRouterService, OpenRouterServiceLegacy, OpenRouterManagementAccount, s.orManagementFile, s.orLegacyManagementFile)
 	if err != nil {
 		return Creds{}, err
 	}
-	apiKey, err := s.resolve(ctx, []string{EnvAPIKey, EnvAPIKeyLegacy}, s.openRouterKeyringEnabled, OpenRouterService, OpenRouterAPIKeyAccount, s.orAPIKeyFile)
+	apiKey, err := s.resolve(ctx, []string{EnvAPIKey, EnvAPIKeyLegacy}, s.openRouterKeyringEnabled, OpenRouterService, OpenRouterServiceLegacy, OpenRouterAPIKeyAccount, s.orAPIKeyFile, s.orLegacyAPIKeyFile)
 	if err != nil {
 		return Creds{}, err
 	}
@@ -127,9 +140,11 @@ func (s *Store) Resolve(ctx context.Context) (Creds, error) {
 }
 
 // resolve reads one slot in the documented order: environment, keyring, then a
-// permission-restricted fallback file. A slot whose environment variable is set
-// never touches the keyring or the filesystem.
-func (s *Store) resolve(ctx context.Context, envNames []string, keyringEnabled bool, service, account, file string) (string, error) {
+// permission-restricted fallback file. The generic service and file win over
+// their legacy counterparts, which are consulted only when the generic one
+// comes up empty, so an existing setup keeps working after the rename. A slot
+// whose environment variable is set never touches the keyring or the filesystem.
+func (s *Store) resolve(ctx context.Context, envNames []string, keyringEnabled bool, service, legacyService, account, file, legacyFile string) (string, error) {
 	if err := ctx.Err(); err != nil {
 		return "", err
 	}
@@ -139,13 +154,22 @@ func (s *Store) resolve(ctx context.Context, envNames []string, keyringEnabled b
 		}
 	}
 	if keyringEnabled {
-		if v, err := s.keyring.Get(service, account); err == nil {
-			if trimmed := strings.TrimSpace(v); trimmed != "" {
-				return trimmed, nil
+		for _, svc := range []string{service, legacyService} {
+			if v, err := s.keyring.Get(svc, account); err == nil {
+				if trimmed := strings.TrimSpace(v); trimmed != "" {
+					return trimmed, nil
+				}
 			}
 		}
 	}
-	return readSecretFile(file)
+	v, err := readSecretFile(file)
+	if err != nil {
+		return "", err
+	}
+	if v != "" {
+		return v, nil
+	}
+	return readSecretFile(legacyFile)
 }
 
 func (s *Store) lookupEnv(key string) string {

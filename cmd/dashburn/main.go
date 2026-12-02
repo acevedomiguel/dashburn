@@ -217,12 +217,15 @@ func resolveCredentials(paths config.Paths, settings config.Settings) (credentia
 		keyring = credentials.NewOSKeyring()
 	}
 	store := credentials.NewStore(credentials.Options{
-		Keyring:                  keyring,
-		KimiKeyringEnabled:       settings.Kimi.Keyring,
-		OpenRouterKeyringEnabled: settings.OpenRouter.Keyring,
-		KimiTokenFile:            paths.KimiTokenFile,
-		OpenRouterManagementFile: paths.OpenRouterManageFile,
-		OpenRouterAPIKeyFile:     paths.OpenRouterAPIKeyFile,
+		Keyring:                        keyring,
+		KimiKeyringEnabled:             settings.Kimi.Keyring,
+		OpenRouterKeyringEnabled:       settings.OpenRouter.Keyring,
+		KimiTokenFile:                  paths.KimiTokenFile,
+		KimiLegacyTokenFile:            paths.KimiLegacyTokenFile,
+		OpenRouterManagementFile:       paths.OpenRouterManageFile,
+		OpenRouterLegacyManagementFile: paths.OpenRouterLegacyManageFile,
+		OpenRouterAPIKeyFile:           paths.OpenRouterAPIKeyFile,
+		OpenRouterLegacyAPIKeyFile:     paths.OpenRouterLegacyAPIKeyFile,
 	})
 	return store.Resolve(context.Background())
 }
