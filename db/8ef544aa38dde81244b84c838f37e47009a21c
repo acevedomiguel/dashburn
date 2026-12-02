@@ -1,0 +1,22 @@
+internal/credentials/store_test.go
+  s_754b8d9dd8c257::t_53453cf5b4e917 335-386
+internal/credentials/store.go
+  s_754b8d9dd8c257::t_3a084752468f99 142-146,156-157,160-161,163,169-179
+  s_754b8d9dd8c257::t_3078a1673f5853 180-181
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "db8ef544aa38dde81244b84c838f37e47009a21c",
+  "prompts": {},
+  "sessions": {
+    "s_754b8d9dd8c257": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_dce8226e3ffedHEH7VrBWoB3TL",
+        "model": "deepseek/deepseek-v4.1-flash"
+      },
+      "human_author": "Miguel Angel Acevedo <acevedomiguel@gmail.com>"
+    }
+  }
+}
