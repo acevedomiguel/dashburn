@@ -1,3 +1,9 @@
+## [1.5.0](https://github.com/acevedomiguel/dashburn/compare/v1.4.1...v1.5.0) (2026-12-02)
+
+### Features
+
+* migrate credential and configuration storage to generic names ([#14](https://github.com/acevedomiguel/dashburn/issues/14)) ([88afcab](https://github.com/acevedomiguel/dashburn/commit/88afcab173dff5a0b91d445203eca06bf2ba0a7a))
+
 ## [1.4.1](https://github.com/acevedomiguel/dashburn/compare/v1.4.0...v1.4.1) (2026-12-01)
 
 ### Bug Fixes
