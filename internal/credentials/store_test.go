@@ -332,3 +332,55 @@ func TestResolveRejectsInsecureLegacyFile(t *testing.T) {
 		t.Fatalf("err = %v, want ErrInsecurePermissions", err)
 	}
 }
+
+// The generic file outranks the legacy keyring, matching the sibling
+// applications: the current location always wins over a previous one.
+func TestResolvePrefersTheGenericFileOverTheLegacyKeyring(t *testing.T) {
+	dir := t.TempDir()
+	file := filepath.Join(dir, "token")
+	if err := os.WriteFile(file, []byte("from-generic-file"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+
+	store := NewStore(Options{
+		Keyring: fakeKeyring{values: map[string]string{
+			KimiServiceLegacy + "/" + KimiAccount: "from-legacy-keyring",
+		}},
+		KimiKeyringEnabled: true,
+		KimiTokenFile:      file,
+		Env:                map[string]string{},
+	})
+	creds, err := store.Resolve(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if creds.KimiToken != "from-generic-file" {
+		t.Fatalf("KimiToken = %q, want the generic file to outrank the legacy keyring", creds.KimiToken)
+	}
+}
+
+// The service strings must match the sibling applications exactly, or the two
+// disagree about where a credential lives.
+func TestServiceNameConstantsMatchTheSiblings(t *testing.T) {
+	if KimiService != "burnblocks/kimi" {
+		t.Errorf("KimiService = %q, want burnblocks/kimi", KimiService)
+	}
+	if KimiServiceLegacy != "kimiburn" {
+		t.Errorf("KimiServiceLegacy = %q, want kimiburn", KimiServiceLegacy)
+	}
+	if OpenRouterService != "burnblocks/openrouter" {
+		t.Errorf("OpenRouterService = %q, want burnblocks/openrouter", OpenRouterService)
+	}
+	if OpenRouterServiceLegacy != "routeburn" {
+		t.Errorf("OpenRouterServiceLegacy = %q, want routeburn", OpenRouterServiceLegacy)
+	}
+	if KimiAccount != "token" {
+		t.Errorf("KimiAccount = %q, want token", KimiAccount)
+	}
+	if OpenRouterManagementAccount != "management" {
+		t.Errorf("OpenRouterManagementAccount = %q, want management", OpenRouterManagementAccount)
+	}
+	if OpenRouterAPIKeyAccount != "api-key" {
+		t.Errorf("OpenRouterAPIKeyAccount = %q, want api-key", OpenRouterAPIKeyAccount)
+	}
+}

@@ -139,11 +139,11 @@ func (s *Store) Resolve(ctx context.Context) (Creds, error) {
 	return Creds{KimiToken: kimi, ManagementKey: management, APIKey: apiKey}, nil
 }
 
-// resolve reads one slot in the documented order: environment, keyring, then a
-// permission-restricted fallback file. The generic service and file win over
-// their legacy counterparts, which are consulted only when the generic one
-// comes up empty, so an existing setup keeps working after the rename. A slot
-// whose environment variable is set never touches the keyring or the filesystem.
+// resolve reads one slot in the same order the sibling applications use:
+// environment, generic keyring, generic file, legacy keyring, legacy file. The
+// generic location always wins; the legacy one only keeps an existing setup
+// working after the rename. A slot whose environment variable is set never
+// touches the keyring or the filesystem.
 func (s *Store) resolve(ctx context.Context, envNames []string, keyringEnabled bool, service, legacyService, account, file, legacyFile string) (string, error) {
 	if err := ctx.Err(); err != nil {
 		return "", err
@@ -153,23 +153,30 @@ func (s *Store) resolve(ctx context.Context, envNames []string, keyringEnabled b
 			return v, nil
 		}
 	}
-	if keyringEnabled {
-		for _, svc := range []string{service, legacyService} {
-			if v, err := s.keyring.Get(svc, account); err == nil {
-				if trimmed := strings.TrimSpace(v); trimmed != "" {
-					return trimmed, nil
-				}
-			}
-		}
+	if v := s.fromKeyring(keyringEnabled, service, account); v != "" {
+		return v, nil
 	}
 	v, err := readSecretFile(file)
-	if err != nil {
-		return "", err
+	if err != nil || v != "" {
+		return v, err
 	}
-	if v != "" {
+	if v := s.fromKeyring(keyringEnabled, legacyService, account); v != "" {
 		return v, nil
 	}
 	return readSecretFile(legacyFile)
+}
+
+// fromKeyring returns the trimmed secret stored under service, or "" when the
+// keyring is disabled, unreachable, or holds nothing.
+func (s *Store) fromKeyring(enabled bool, service, account string) string {
+	if !enabled {
+		return ""
+	}
+	v, err := s.keyring.Get(service, account)
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(v)
 }
 
 func (s *Store) lookupEnv(key string) string {
