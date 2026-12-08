@@ -1,0 +1,9 @@
+# Gitleaks findings reviewed and accepted (one fingerprint per line).
+#
+# Both are false positives, never real credentials:
+# internal/credentials/store_test.go holds a deliberate fake secret used to
+# test the redactor, and internal/ui/format.go matched the generic-api-key
+# entropy heuristic on a formatting constant.
+
+135133c3e9e3b361442ff9e186c31da89485354a:internal/credentials/store_test.go:generic-api-key:158
+d22db83d2f3b88e43664222d481534327fa60a19:internal/ui/format.go:generic-api-key:79
