@@ -1,3 +1,9 @@
+## [1.5.1](https://github.com/acevedomiguel/dashburn/compare/v1.5.0...v1.5.1) (2026-12-15)
+
+### Bug Fixes
+
+* update go toolchain for security fixes ([#16](https://github.com/acevedomiguel/dashburn/issues/16)) ([8d34358](https://github.com/acevedomiguel/dashburn/commit/8d34358818bb9c0c40df293890e66633f719c2d2))
+
 ## [1.5.0](https://github.com/acevedomiguel/dashburn/compare/v1.4.1...v1.5.0) (2026-12-02)
 
 ### Features
