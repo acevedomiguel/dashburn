@@ -1,3 +1,9 @@
+## [1.5.2](https://github.com/acevedomiguel/dashburn/compare/v1.5.1...v1.5.2) (2026-12-15)
+
+### Bug Fixes
+
+* extract windows release archive with tar ([#17](https://github.com/acevedomiguel/dashburn/issues/17)) ([5c6e745](https://github.com/acevedomiguel/dashburn/commit/5c6e74561d5b77d84b617be47c210c51e5e32aeb))
+
 ## [1.5.1](https://github.com/acevedomiguel/dashburn/compare/v1.5.0...v1.5.1) (2026-12-15)
 
 ### Bug Fixes
