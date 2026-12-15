@@ -1,3 +1,9 @@
+## [1.5.3](https://github.com/acevedomiguel/dashburn/compare/v1.5.2...v1.5.3) (2026-12-15)
+
+### Bug Fixes
+
+* use powershell to extract windows release archive ([#18](https://github.com/acevedomiguel/dashburn/issues/18)) ([ed3a64e](https://github.com/acevedomiguel/dashburn/commit/ed3a64ecd07e17eb67d46184689e38c7a4053c2a))
+
 ## [1.5.2](https://github.com/acevedomiguel/dashburn/compare/v1.5.1...v1.5.2) (2026-12-15)
 
 ### Bug Fixes
