@@ -1,0 +1,19 @@
+.github/workflows/release.yml
+  s_381dd2d07b08d7::t_7cbadb9cc007c1 176
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "d62bfecbe71f8b39c1c5949eec08d099f09542ba",
+  "prompts": {},
+  "sessions": {
+    "s_381dd2d07b08d7": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_d888a37d4ffekijloqZCTeNTYK",
+        "model": "k3.1-pro"
+      },
+      "human_author": "Miguel Angel Acevedo <acevedomiguel@gmail.com>"
+    }
+  }
+}
