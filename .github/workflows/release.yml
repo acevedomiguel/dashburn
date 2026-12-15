@@ -173,7 +173,7 @@ jobs:
           curl -fsSL -o "$asset" "$url"
           mkdir -p unpacked
           if [ "$RUNNER_OS" = 'Windows' ]; then
-            unzip -q "$asset" -d unpacked
+            tar -xf "$asset" -C unpacked
             ./unpacked/dashburn.exe --version
             ./unpacked/dashburn.exe --version | grep -q "dashburn version ${VERSION}"
           else
