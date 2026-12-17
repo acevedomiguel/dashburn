@@ -127,6 +127,8 @@ func runwayStyle(runway kimi.RunwayEstimate, st Styles) lipgloss.Style {
 func kimiStatus(opts ViewOptions) string {
 	k := opts.Kimi
 	switch {
+	case k.Disabled:
+		return "disabled"
 	case !k.Configured:
 		return "not configured"
 	case k.Refreshing:

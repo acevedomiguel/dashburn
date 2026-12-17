@@ -101,7 +101,11 @@ func run(args []string, stdout, stderr io.Writer) int {
 	orSource, orHint := buildOpenRouter(creds)
 
 	if kimiSource == nil && orSource == nil {
-		fmt.Fprint(stderr, credentialsInstructions())
+		if !settings.Kimi.Enabled {
+			fmt.Fprint(stderr, disabledKimiInstructions())
+		} else {
+			fmt.Fprint(stderr, credentialsInstructions())
+		}
 		return exitCredentials
 	}
 
@@ -114,6 +118,7 @@ func run(args []string, stdout, stderr io.Writer) int {
 			Version:            version,
 		},
 		Kimi:           kimiSource,
+		KimiDisabled:   !settings.Kimi.Enabled,
 		OpenRouter:     orSource,
 		KimiHint:       kimiHint,
 		OpenRouterHint: orHint,
@@ -213,12 +218,13 @@ func parse(args []string, stderr io.Writer) (options, error) {
 // not an error here.
 func resolveCredentials(paths config.Paths, settings config.Settings) (credentials.Creds, error) {
 	var keyring credentials.Keyring
-	if settings.Kimi.Keyring || settings.OpenRouter.Keyring {
+	if (settings.Kimi.Enabled && settings.Kimi.Keyring) || settings.OpenRouter.Keyring {
 		keyring = credentials.NewOSKeyring()
 	}
 	store := credentials.NewStore(credentials.Options{
 		Keyring:                        keyring,
-		KimiKeyringEnabled:             settings.Kimi.Keyring,
+		KimiKeyringEnabled:             settings.Kimi.Enabled && settings.Kimi.Keyring,
+		KimiDisabled:                   !settings.Kimi.Enabled,
 		OpenRouterKeyringEnabled:       settings.OpenRouter.Keyring,
 		KimiTokenFile:                  paths.KimiTokenFile,
 		KimiLegacyTokenFile:            paths.KimiLegacyTokenFile,
@@ -232,6 +238,9 @@ func resolveCredentials(paths config.Paths, settings config.Settings) (credentia
 
 // buildKimi constructs the Kimi source, or a hint explaining why it is absent.
 func buildKimi(settings config.Settings, creds credentials.Creds) (provider.KimiSource, string) {
+	if !settings.Kimi.Enabled {
+		return nil, "Kimi Code is disabled. Set enabled: true in the Kimi Code config or unset KIMI_DISABLED."
+	}
 	if !creds.HasKimi() {
 		return nil, "No Kimi Code token found. Export KIMI_TOKEN to supply one."
 	}
@@ -259,6 +268,12 @@ func credentialsInstructions() string {
 	return "dashburn: no credentials found for either provider.\n\n" +
 		"DashBurn reads the credentials already configured on the machine; it never asks for its own.\n\n" +
 		"  Kimi Code:   export KIMI_TOKEN\n" +
+		"  OpenRouter:  export OPENROUTER_MANAGEMENT_KEY\n"
+}
+
+func disabledKimiInstructions() string {
+	return "dashburn: Kimi Code is disabled and no OpenRouter management key was found.\n\n" +
+		"DashBurn reads the credentials already configured on the machine; it never asks for its own.\n\n" +
 		"  OpenRouter:  export OPENROUTER_MANAGEMENT_KEY\n"
 }
 
