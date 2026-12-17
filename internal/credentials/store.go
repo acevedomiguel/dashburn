@@ -48,6 +48,9 @@ type Options struct {
 	// consults it.
 	KimiKeyringEnabled       bool
 	OpenRouterKeyringEnabled bool
+	// KimiDisabled skips the Kimi Code credential lookup entirely, so a
+	// disabled provider never touches the keyring or filesystem.
+	KimiDisabled bool
 
 	KimiTokenFile                  string
 	KimiLegacyTokenFile            string
@@ -64,6 +67,7 @@ type Store struct {
 	keyring                  Keyring
 	kimiKeyringEnabled       bool
 	openRouterKeyringEnabled bool
+	kimiDisabled             bool
 
 	kimiTokenFile          string
 	kimiLegacyTokenFile    string
@@ -82,6 +86,7 @@ func NewStore(opts Options) *Store {
 		keyring:                  opts.Keyring,
 		kimiKeyringEnabled:       opts.KimiKeyringEnabled && opts.Keyring != nil,
 		openRouterKeyringEnabled: opts.OpenRouterKeyringEnabled && opts.Keyring != nil,
+		kimiDisabled:             opts.KimiDisabled,
 		kimiTokenFile:            opts.KimiTokenFile,
 		kimiLegacyTokenFile:      opts.KimiLegacyTokenFile,
 		orManagementFile:         opts.OpenRouterManagementFile,
@@ -124,9 +129,13 @@ func (s *Store) Resolve(ctx context.Context) (Creds, error) {
 		return Creds{}, err
 	}
 
-	kimi, err := s.resolve(ctx, []string{EnvKimiToken, EnvKimiTokenLegacy}, s.kimiKeyringEnabled, KimiService, KimiServiceLegacy, KimiAccount, s.kimiTokenFile, s.kimiLegacyTokenFile)
-	if err != nil {
-		return Creds{}, err
+	var kimi string
+	if !s.kimiDisabled {
+		var err error
+		kimi, err = s.resolve(ctx, []string{EnvKimiToken, EnvKimiTokenLegacy}, s.kimiKeyringEnabled, KimiService, KimiServiceLegacy, KimiAccount, s.kimiTokenFile, s.kimiLegacyTokenFile)
+		if err != nil {
+			return Creds{}, err
+		}
 	}
 	management, err := s.resolve(ctx, []string{EnvManagementKey, EnvManagementKeyLegacy}, s.openRouterKeyringEnabled, OpenRouterService, OpenRouterServiceLegacy, OpenRouterManagementAccount, s.orManagementFile, s.orLegacyManagementFile)
 	if err != nil {

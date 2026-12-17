@@ -33,6 +33,7 @@ type Config struct {
 type Deps struct {
 	Config         Config
 	Kimi           provider.KimiSource
+	KimiDisabled   bool
 	OpenRouter     provider.OpenRouterSource
 	KimiHint       string
 	OpenRouterHint string
@@ -81,10 +82,11 @@ type Model struct {
 	styles  ui.Styles
 	spinner spinner.Model
 
-	kimiSource provider.KimiSource
-	orSource   provider.OpenRouterSource
-	kimiHint   string
-	orHint     string
+	kimiSource   provider.KimiSource
+	orSource     provider.OpenRouterSource
+	kimiDisabled bool
+	kimiHint     string
+	orHint       string
 
 	kimiSnap    *kimi.Snapshot
 	kimiHistory map[kimi.QuotaKey][]kimi.Sample
@@ -125,20 +127,21 @@ func New(deps Deps) *Model {
 	}
 	styles := ui.NewStylesFor(!deps.Config.NoColor, deps.Config.Theme != "light")
 	return &Model{
-		cfg:         deps.Config,
-		now:         deps.Now,
-		redact:      deps.Redact,
-		timeout:     deps.Timeout,
-		styles:      styles,
-		spinner:     ui.NewSpinner(styles),
-		kimiSource:  deps.Kimi,
-		orSource:    deps.OpenRouter,
-		kimiHint:    deps.KimiHint,
-		orHint:      deps.OpenRouterHint,
-		warnings:    append([]string(nil), deps.Warnings...),
-		width:       80,
-		height:      24,
-		kimiHistory: nil,
+		cfg:          deps.Config,
+		now:          deps.Now,
+		redact:       deps.Redact,
+		timeout:      deps.Timeout,
+		styles:       styles,
+		spinner:      ui.NewSpinner(styles),
+		kimiSource:   deps.Kimi,
+		orSource:     deps.OpenRouter,
+		kimiDisabled: deps.KimiDisabled,
+		kimiHint:     deps.KimiHint,
+		orHint:       deps.OpenRouterHint,
+		warnings:     append([]string(nil), deps.Warnings...),
+		width:        80,
+		height:       24,
+		kimiHistory:  nil,
 	}
 }
 
@@ -169,6 +172,7 @@ func (m *Model) viewOptions() ui.ViewOptions {
 			Spinner:    spinnerFrame,
 			Error:      m.kimiState.err,
 			Configured: m.kimiSource != nil,
+			Disabled:   m.kimiDisabled,
 			Hint:       m.kimiHint,
 		},
 		OpenRouter: ui.OpenRouterView{

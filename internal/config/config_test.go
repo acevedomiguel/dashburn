@@ -3,6 +3,7 @@ package config
 import (
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 	"time"
 
@@ -36,6 +37,9 @@ func TestLoadDefaultsWhenFilesAreMissing(t *testing.T) {
 	}
 	if !settings.Kimi.Keyring || !settings.OpenRouter.Keyring {
 		t.Error("keyring should default to enabled")
+	}
+	if !settings.Kimi.Enabled {
+		t.Error("Kimi should default to enabled")
 	}
 }
 
@@ -197,5 +201,67 @@ func TestLoadReadsTheLegacyLocationThroughDefaultPaths(t *testing.T) {
 	}
 	if settings.Kimi.RefreshInterval != 90*time.Second {
 		t.Errorf("interval = %s, want 90s from the legacy location", settings.Kimi.RefreshInterval)
+	}
+}
+
+func TestKimiCanBeDisabledInTheConfig(t *testing.T) {
+	dir := t.TempDir()
+	kimiFile := writeFile(t, dir, "kimi.yaml", "version: 1\nenabled: false\n")
+	settings, warnings := Load(Paths{KimiConfigFile: kimiFile}, map[string]string{})
+	if len(warnings) != 0 {
+		t.Fatalf("unexpected warnings: %v", warnings)
+	}
+	if settings.Kimi.Enabled {
+		t.Error("enabled: false should disable Kimi")
+	}
+}
+
+func TestKimiDisabledEnvWinsOverTheConfig(t *testing.T) {
+	dir := t.TempDir()
+	enabledFile := writeFile(t, dir, "enabled.yaml", "version: 1\nenabled: true\n")
+	disabledFile := writeFile(t, dir, "disabled.yaml", "version: 1\nenabled: false\n")
+
+	settings, warnings := Load(Paths{KimiConfigFile: enabledFile}, map[string]string{
+		"KIMI_DISABLED": "1",
+	})
+	if len(warnings) != 0 {
+		t.Fatalf("unexpected warnings: %v", warnings)
+	}
+	if settings.Kimi.Enabled {
+		t.Error("KIMI_DISABLED=1 should disable Kimi even when the config enables it")
+	}
+
+	settings, warnings = Load(Paths{KimiConfigFile: disabledFile}, map[string]string{
+		"KIMI_DISABLED": "false",
+	})
+	if len(warnings) != 0 {
+		t.Fatalf("unexpected warnings: %v", warnings)
+	}
+	if !settings.Kimi.Enabled {
+		t.Error("KIMI_DISABLED=false should re-enable Kimi")
+	}
+
+	settings, warnings = Load(Paths{KimiConfigFile: disabledFile}, map[string]string{
+		"KIMIBURN_DISABLED": "true",
+	})
+	if len(warnings) != 0 {
+		t.Fatalf("unexpected warnings: %v", warnings)
+	}
+	if settings.Kimi.Enabled {
+		t.Error("the legacy KIMIBURN_DISABLED should disable Kimi")
+	}
+}
+
+func TestKimiDisabledInvalidValueWarns(t *testing.T) {
+	dir := t.TempDir()
+	kimiFile := writeFile(t, dir, "kimi.yaml", "version: 1\nenabled: false\n")
+	settings, warnings := Load(Paths{KimiConfigFile: kimiFile}, map[string]string{
+		"KIMI_DISABLED": "maybe",
+	})
+	if len(warnings) == 0 || !strings.Contains(warnings[0], "KIMI_DISABLED") {
+		t.Fatalf("warnings = %v, want a KIMI_DISABLED warning", warnings)
+	}
+	if settings.Kimi.Enabled {
+		t.Error("an invalid value should leave the config setting intact")
 	}
 }

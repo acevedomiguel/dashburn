@@ -384,3 +384,39 @@ func TestServiceNameConstantsMatchTheSiblings(t *testing.T) {
 		t.Errorf("OpenRouterAPIKeyAccount = %q, want api-key", OpenRouterAPIKeyAccount)
 	}
 }
+
+// A disabled Kimi provider must not consult the environment, keyring, or token
+// file, and a file that would otherwise be refused must not error either.
+func TestResolveSkipsKimiWhenDisabled(t *testing.T) {
+	if !PermissionsAreEnforced {
+		t.Skip("POSIX permission bits are not enforced on this platform")
+	}
+	dir := t.TempDir()
+	file := filepath.Join(dir, "token")
+	if err := os.WriteFile(file, []byte("wide-open"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(file, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	store := NewStore(Options{
+		Keyring:            fakeKeyring{values: map[string]string{KimiService + "/" + KimiAccount: "from-keyring"}},
+		KimiKeyringEnabled: true,
+		KimiDisabled:       true,
+		KimiTokenFile:      file,
+		Env: map[string]string{
+			EnvKimiToken:     "from-env",
+			EnvManagementKey: "management",
+		},
+	})
+	creds, err := store.Resolve(context.Background())
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if creds.KimiToken != "" {
+		t.Errorf("KimiToken = %q, want empty when disabled", creds.KimiToken)
+	}
+	if creds.ManagementKey != "management" {
+		t.Errorf("ManagementKey = %q, OpenRouter must still resolve", creds.ManagementKey)
+	}
+}

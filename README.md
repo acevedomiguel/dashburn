@@ -164,6 +164,12 @@ Each provider also reads its own environment overrides: `KIMI_BASE_URL`,
 `OPENROUTER_COLOR`. The names used by earlier releases still work. Command-line
 flags win over everything. `--refresh 0` disables automatic refresh entirely.
 
+Kimi Code can be turned off without removing its token. Set `enabled: false` in
+the Kimi Code `config.yaml`, or export `KIMI_DISABLED=1` (the environment wins,
+so `KIMI_DISABLED=false` re-enables it even when the file disables it). A
+disabled Kimi Code provider performs no credential lookup and no network read;
+its panel shows a disabled hint and OpenRouter keeps working.
+
 Credential resolution checks these in order:
 
 | Provider | Environment | Keyring | Fallback file |

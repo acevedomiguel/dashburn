@@ -28,6 +28,7 @@ const MinRefreshInterval = 10 * time.Second
 
 // KimiSettings is the non-secret Kimi Code settings.
 type KimiSettings struct {
+	Enabled         bool
 	BaseURL         string
 	RefreshInterval time.Duration
 	Keyring         bool
@@ -59,6 +60,7 @@ type Overrides struct {
 // DefaultKimi returns the built-in non-secret Kimi Code defaults.
 func DefaultKimi() KimiSettings {
 	return KimiSettings{
+		Enabled:         true,
 		BaseURL:         kimi.DefaultBaseURL,
 		RefreshInterval: DefaultRefreshInterval,
 		Keyring:         true,
@@ -82,6 +84,7 @@ func DefaultOpenRouter() OpenRouterSettings {
 // rejects its own unknown keys already.
 type kimiFile struct {
 	Version         int           `yaml:"version"`
+	Enabled         *bool         `yaml:"enabled"`
 	RefreshInterval time.Duration `yaml:"refresh_interval"`
 	BaseURL         string        `yaml:"base_url"`
 	Theme           string        `yaml:"theme"`
@@ -128,6 +131,9 @@ func Load(paths Paths, env map[string]string) (Settings, []string) {
 	if err := readYAML(firstExisting(paths.KimiConfigFile, paths.KimiLegacyConfigFile), &kimi); err != nil {
 		warnings = append(warnings, "Kimi Code config: "+err.Error())
 	} else {
+		if kimi.Enabled != nil {
+			s.Kimi.Enabled = *kimi.Enabled
+		}
 		if strings.TrimSpace(kimi.BaseURL) != "" {
 			s.Kimi.BaseURL = strings.TrimSpace(kimi.BaseURL)
 		}
@@ -164,6 +170,13 @@ func Load(paths Paths, env map[string]string) (Settings, []string) {
 	}
 
 	// Environment overrides. The generic name wins over its legacy alias.
+	if v := lookupAny(lookup, "KIMI_DISABLED", "KIMIBURN_DISABLED"); v != "" {
+		if b, err := strconv.ParseBool(v); err == nil {
+			s.Kimi.Enabled = !b
+		} else {
+			warnings = append(warnings, "KIMI_DISABLED: "+err.Error())
+		}
+	}
 	if v := lookupAny(lookup, "KIMI_BASE_URL", "KIMIBURN_BASE_URL"); v != "" {
 		s.Kimi.BaseURL = v
 	}

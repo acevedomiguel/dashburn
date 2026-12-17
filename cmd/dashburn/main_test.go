@@ -6,6 +6,7 @@ import (
 	"testing"
 
 	"github.com/acevedomiguel/dashburn/internal/config"
+	"github.com/acevedomiguel/dashburn/internal/credentials"
 )
 
 func TestRunVersion(t *testing.T) {
@@ -127,5 +128,17 @@ func TestParseAcceptsDemoWithNoColor(t *testing.T) {
 	}
 	if opts.command != "demo" || !opts.noColor {
 		t.Fatalf("command = %q, noColor = %t", opts.command, opts.noColor)
+	}
+}
+
+func TestBuildKimiReturnsDisabledHint(t *testing.T) {
+	settings := config.Settings{Kimi: config.DefaultKimi()}
+	settings.Kimi.Enabled = false
+	source, hint := buildKimi(settings, credentials.Creds{KimiToken: "synthetic-token"})
+	if source != nil {
+		t.Fatal("a disabled Kimi provider must not build a source")
+	}
+	if !strings.Contains(hint, "disabled") {
+		t.Fatalf("hint = %q, want a disabled explanation", hint)
 	}
 }

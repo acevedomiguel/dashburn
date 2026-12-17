@@ -268,3 +268,25 @@ func TestBodyScrollClampsAtTop(t *testing.T) {
 func TestAppHandleIsTeaModel(t *testing.T) {
 	var _ tea.Model = New(Deps{})
 }
+
+func TestDisabledKimiIsWiredAndNotScheduled(t *testing.T) {
+	c := &clock{startTime()}
+	m := New(Deps{
+		Config: Config{
+			KimiInterval:       time.Minute,
+			OpenRouterInterval: time.Minute,
+			ManualFloor:        30 * time.Second,
+			Version:            "test",
+		},
+		KimiDisabled: true,
+		OpenRouter:   &fakeOR{},
+		Now:          c.now,
+	})
+	m.Update(initMsg{})
+	if m.kimiState.refreshing {
+		t.Error("a disabled Kimi provider must not start a read")
+	}
+	if !m.viewOptions().Kimi.Disabled {
+		t.Error("the view should carry the disabled state")
+	}
+}

@@ -323,3 +323,17 @@ func findText(lines []string, needle string) (int, int) {
 	}
 	return -1, -1
 }
+
+func TestRenderDisabledKimiShowsDisabledMarker(t *testing.T) {
+	opts := fullOptions(120, 40, plainStyles())
+	opts.Kimi = KimiView{Configured: false, Disabled: true, Hint: "Kimi Code is disabled. Set enabled: true in the Kimi Code config or unset KIMI_DISABLED."}
+	out := Render(opts)
+	for _, want := range []string{"KIMI CODE", "disabled", "Kimi Code is disabled", "Credits"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("missing %q in:\n%s", want, out)
+		}
+	}
+	if strings.Contains(out, "not configured") {
+		t.Errorf("a disabled provider must not be labelled not configured:\n%s", out)
+	}
+}

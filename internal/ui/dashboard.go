@@ -20,6 +20,7 @@ type KimiView struct {
 	Spinner    string
 	Error      string
 	Configured bool
+	Disabled   bool
 	Hint       string
 }
 
