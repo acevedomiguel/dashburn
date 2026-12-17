@@ -1,3 +1,9 @@
+## [1.6.0](https://github.com/acevedomiguel/dashburn/compare/v1.5.3...v1.6.0) (2026-12-17)
+
+### Features
+
+* allow disabling the kimi code provider ([#19](https://github.com/acevedomiguel/dashburn/issues/19)) ([f2d0eb9](https://github.com/acevedomiguel/dashburn/commit/f2d0eb945146e1aa0faa82fc2e675ed362bea84f))
+
 ## [1.5.3](https://github.com/acevedomiguel/dashburn/compare/v1.5.2...v1.5.3) (2026-12-15)
 
 ### Bug Fixes
