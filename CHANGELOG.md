@@ -1,3 +1,9 @@
+## [1.7.0](https://github.com/acevedomiguel/dashburn/compare/v1.6.0...v1.7.0) (2026-12-23)
+
+### Features
+
+* restyle project site with the voltagent design system ([#20](https://github.com/acevedomiguel/dashburn/issues/20)) ([acecc85](https://github.com/acevedomiguel/dashburn/commit/acecc85b4a1f1efdadeeb966856c03a4a357c2c0))
+
 ## [1.6.0](https://github.com/acevedomiguel/dashburn/compare/v1.5.3...v1.6.0) (2026-12-17)
 
 ### Features
